@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
-import { Play, X } from 'lucide-react';
+import { Play, Volume2, X } from 'lucide-react';
 import ServiceSplitHero from '../components/services/ServiceSplitHero';
 import ServiceOverview from '../components/services/ServiceOverview';
 import ServiceFeatures from '../components/services/ServiceFeatures';
@@ -95,32 +95,13 @@ function Player({ open, title, onClose }: { open: boolean; title: string; onClos
   );
 }
 
-function HeroVisual({ onPlay }: { onPlay: () => void }) {
-  const reduce = useReducedMotion();
-  return (
-    <div className="relative">
-      <button type="button" onClick={onPlay} aria-label="Play EVM Showreel with sound" className="group relative block aspect-video w-full overflow-hidden rounded-[20px] bg-black text-left">
-        <video src="/videos/reels/showreel.mp4" poster="/videos/reels/showreel.webp" autoPlay={!reduce} muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.05]" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25" />
-        <span className="absolute left-4 top-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85">
-          <span className="rec-dot h-2 w-2 rounded-full bg-[#ff4d4d]" /> EVM Showreel
-        </span>
-        <span className="absolute inset-0 grid place-items-center"><PlayButton size="lg" /></span>
-        <span className="absolute bottom-5 left-4 right-4 font-display text-2xl font-bold tracking-[-0.015em] text-white md:text-4xl">Watch the showreel</span>
-      </button>
-      <div aria-hidden className="pointer-events-none absolute -bottom-3 left-6 right-6 flex justify-between">
-        {Array.from({ length: 14 }).map((_, i) => <span key={i} className="h-1.5 w-3 rounded-sm bg-white/15" />)}
-      </div>
-    </div>
-  );
-}
-
 /** Real EVM videos (public/videos/reels). Played full size, with sound, in the Player. */
 const videoFor: Record<string, string> = {
-  'EVM Showreel': 'showreel',
+  'EVM Showreel': 'brand-film',
+  'EVM Brand Film': 'video-project-15',
   'Corporate Film': 'video-project-4',
   'Fashion Reel': 'reel-29',
-  'Food & Product Reel': 'crumbor-r04',
+  'Food & Product Reel': 'ecofresh',
   'Lifestyle Reel': 'edm-bar-06',
 };
 
@@ -260,7 +241,12 @@ export default function VideoProduction() {
         {...vpHero}
         dark
         crumb="Video Production"
-        visual={<HeroVisual onPlay={() => setPlaying('EVM Showreel')} />}
+        bgVideo={{ src: '/videos/reels/video-project-15.mp4', poster: '/videos/reels/video-project-15.webp' }}
+        overlay={
+          <button type="button" onClick={() => setPlaying('EVM Brand Film')} aria-label="Play EVM brand film with sound" className="absolute bottom-6 right-5 grid h-14 w-14 place-items-center rounded-full bg-teal text-white shadow-lg transition-transform hover:scale-110 md:bottom-10 md:right-28 md:h-16 md:w-16">
+            <Volume2 size={22} />
+          </button>
+        }
         primary={{ label: 'Start Your Video Project', to: '/contact' }}
         secondary={{ label: 'Explore Our Work', to: '/work' }}
       />

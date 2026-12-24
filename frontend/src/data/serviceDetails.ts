@@ -140,7 +140,6 @@ export const serviceDetails: ServiceDetail[] = [
       sub: 'Examples of vertical content produced by EVM.',
       items: [
         { photo: '/videos/reels/reel-29.webp', alt: 'Frame from a fashion reel produced by EVM', vertical: true },
-        { photo: '/videos/reels/crumbor-r04.webp', alt: 'Frame from a bakery social media reel produced by EVM', vertical: true },
         { photo: '/videos/reels/happy-ending.webp', alt: 'Frame from a lifestyle brand reel produced by EVM', vertical: true },
       ],
     },
@@ -707,7 +706,6 @@ export const serviceDetails: ServiceDetail[] = [
       items: [
         { photo: '/images/work/product/product-10.webp', alt: 'Dark chocolate hazelnut pack photographed by EVM', vertical: true },
         { photo: '/images/work/product/product-12.webp', alt: 'Milk chocolate fruit and nut pack photographed by EVM', vertical: true },
-        { photo: '/videos/reels/crumbor-r04.webp', alt: 'Frame from a bakery promotional reel by EVM', vertical: true },
       ],
     },
     faqs: [
@@ -864,7 +862,6 @@ export const serviceDetails: ServiceDetail[] = [
       sub: 'Frames from real EVM reels. Watch them in Our Work → Reels.',
       items: [
         { photo: '/videos/reels/reel-29.webp', alt: 'Frame from a fashion reel by EVM', vertical: true },
-        { photo: '/videos/reels/crumbor-r04.webp', alt: 'Frame from a bakery reel by EVM', vertical: true },
         { photo: '/videos/reels/edm-bar-06.webp', alt: 'Frame from a bar and drinks reel by EVM', vertical: true },
         { photo: '/videos/reels/happy-ending.webp', alt: 'Frame from a lifestyle brand reel by EVM', vertical: true },
       ],

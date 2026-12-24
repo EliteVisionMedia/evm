@@ -1,16 +1,22 @@
-const required = ['MONGODB_URI'];
+// GoDaddy Hosted Database injects these automatically. Missing values only disable the contact API
+// (it answers 503); the server itself still starts so the website keeps working.
+const required = ['DB_HOST', 'DB_NAME', 'DB_USER'];
 for (const key of required) {
-  if (!process.env[key]) {
-    // Warn instead of exiting so the website keeps serving; /api/contact answers 503 until it is set.
-    console.error(`[config] Missing required environment variable ${key}. Copy .env.example to .env and fill it in.`);
-  }
+  if (!process.env[key]) console.error(`[config] Missing environment variable ${key}. Set it in the app's Secrets (or server/.env locally).`);
 }
 
 module.exports = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
-  mongoUri: process.env.MONGODB_URI,
-  /** Comma-separated list allowed, e.g. "http://localhost:5173,https://elitevisionmedia.com". */
+  /** MySQL (GoDaddy Hosted Database). */
+  db: {
+    host: process.env.DB_HOST || '',
+    port: Number(process.env.DB_PORT) || 3306,
+    name: process.env.DB_NAME || '',
+    user: process.env.DB_USER || '',
+    password: process.env.DB_PASSWORD || '',
+  },
+  /** Comma-separated list allowed, e.g. "http://localhost:5173,https://elitevisionmedia.in". */
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim()).filter(Boolean),
   /** Resend email notifications for contact enquiries. Optional: leads are saved even if unset. */
   email: {

@@ -85,3 +85,20 @@
 @media (max-width: 640px) {
   .text-outline { -webkit-text-stroke-width: 1.5px; }
 }
+
+/* Website portfolio previews: scroll a long screenshot top -> bottom, pause, ease back, repeat.
+   The frame is a size container, so 100cqh = the visible frame height. */
+@keyframes site-scroll {
+  0%, 8% { transform: translateY(0); }
+  62%, 72% { transform: translateY(calc(-100% + 100cqh)); }
+  100% { transform: translateY(0); }
+}
+.site-scroll {
+  animation: site-scroll var(--scroll-dur, 24s) cubic-bezier(.45, 0, .35, 1) infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.site-scroll[data-run='true'] { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) {
+  .site-scroll { animation: none; }
+}

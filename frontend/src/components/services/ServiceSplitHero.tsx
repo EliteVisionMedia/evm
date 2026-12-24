@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import PillLink from './PillLink';
@@ -12,19 +12,31 @@ interface Props {
   crumb: string;
   /** Optional middle breadcrumb (e.g. the parent service). */
   parent?: { label: string; to: string };
-  visual: React.ReactNode;
+  visual?: React.ReactNode;
+  /** Optional full-bleed background video (muted loop). Text sits on top; the visual slot is skipped. */
+  bgVideo?: { src: string; poster: string };
+  /** Extra element pinned inside the background-video hero (e.g. a sound button). */
+  overlay?: React.ReactNode;
   dark?: boolean;
   primary?: { label: string; to: string };
   secondary?: { label: string; to: string };
 }
 
 /** Split hero for individual service pages: word-by-word headline reveal beside a visual slot. */
-export default function ServiceSplitHero({ kicker, title, subtitle, crumb, parent, visual, dark, primary = { label: 'Book a Free Consultation', to: '/contact' }, secondary = { label: 'Contact Us', to: '/contact' } }: Props) {
+export default function ServiceSplitHero({ kicker, title, subtitle, crumb, parent, visual, bgVideo, overlay, dark, primary = { label: 'Book a Free Consultation', to: '/contact' }, secondary = { label: 'Contact Us', to: '/contact' } }: Props) {
   const words = title.split(' ');
+  const reduce = useReducedMotion();
   return (
-    <section className={dark ? 'bg-ink text-paper' : ''}>
-      <div className="wrap grid items-center gap-10 pb-14 pt-8 md:pb-20 md:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-[4vw] lg:pb-24 lg:pt-16">
-        <div>
+    <section className={`${dark || bgVideo ? 'bg-ink text-paper' : ''} ${bgVideo ? 'relative isolate overflow-hidden' : ''}`}>
+      {bgVideo && (
+        <>
+          <video src={bgVideo.src} poster={bgVideo.poster} autoPlay={!reduce} muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(12,13,17,.92)_0%,rgba(12,13,17,.7)_45%,rgba(12,13,17,.25)_100%)]" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-ink to-transparent" />
+        </>
+      )}
+      <div className={`wrap grid items-center gap-10 ${bgVideo ? 'grid-cols-1 min-h-[78vh] pb-20 pt-10 md:min-h-[82vh] md:pb-24 md:pt-14' : 'pb-14 pt-8 md:pb-20 md:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-[4vw] lg:pb-24 lg:pt-16'}`}>
+        <div className={bgVideo ? 'min-w-0 max-w-[760px]' : undefined}>
           <motion.nav
             aria-label="Breadcrumb"
             initial={{ opacity: 0 }}
@@ -74,14 +86,15 @@ export default function ServiceSplitHero({ kicker, title, subtitle, crumb, paren
             <PillLink to={secondary.to} tone={dark ? 'light' : 'outline'}>{secondary.label}</PillLink>
           </motion.div>
         </div>
-        <motion.div
+        {visual && <motion.div
           initial={{ opacity: 0, clipPath: 'inset(10% 10% 10% 10% round 28px)' }}
           animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 28px)' }}
           transition={{ duration: 1.1, delay: 0.25, ease }}
         >
           {visual}
-        </motion.div>
+        </motion.div>}
       </div>
+      {overlay}
     </section>
   );
 }

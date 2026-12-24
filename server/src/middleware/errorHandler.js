@@ -16,12 +16,8 @@ module.exports = (err, req, res, next) => {
   } else if (err.type === 'entity.too.large') {
     status = 413;
     message = 'Request body is too large.';
-  } else if (err.name === 'ValidationError' && err.errors) {
-    // Mongoose schema validation (second line of defence after express-validator).
-    status = 422;
-    message = 'Please check the highlighted fields.';
-    errors = Object.fromEntries(Object.entries(err.errors).map(([k, v]) => [k, v.message]));
-  } else if (err.name === 'MongooseServerSelectionError' || err.name === 'MongoNetworkError') {
+  } else if (['ECONNREFUSED', 'ETIMEDOUT', 'PROTOCOL_CONNECTION_LOST', 'ER_CON_COUNT_ERROR', 'ECONNRESET'].includes(err.code)) {
+    // MySQL unreachable or overloaded: tell the visitor to retry, never expose database details.
     status = 503;
     message = 'Service temporarily unavailable. Please try again shortly.';
   }

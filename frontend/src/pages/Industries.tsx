@@ -1,13 +1,15 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Check, ChevronRight, Quote } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import CenteredHeading from '../components/CenteredHeading';
 import PillLink from '../components/services/PillLink';
 import ServiceCTA from '../components/services/ServiceCTA';
-import { CaseStudyCard, IndustryArt, IndustryGrid } from '../components/industries/IndustryCards';
+import { CaseStudyCard, IndustryArt } from '../components/industries/IndustryCards';
 import ComingSoon from './ComingSoon';
+import { ClientsSection } from '../components/industries/ClientProject';
+import { directoryFor, industryDirectory, type IndustryDirectory } from '../data/industryClients';
 import useSeo, { breadcrumbSchema, evmOrg, SITE_URL } from '../lib/useSeo';
 import { serviceDetails, detailPath } from '../data/serviceDetails';
 import {
@@ -60,8 +62,8 @@ function RelatedServices({ paths }: { paths: string[] }) {
 export function IndustriesOverview() {
   const schema = useMemo(() => [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Industries', path: '/industries' }])], []);
   useSeo({
-    title: 'Industries We Serve | Healthcare, FMCG & Clothing | Elite Vision Media',
-    description: 'Industry-focused creative production and digital growth from Elite Vision Media, Coimbatore: healthcare, FMCG and clothing brands.',
+    title: 'Industries We Serve | Elite Vision Media',
+    description: 'Industry-wise client portfolio from Elite Vision Media, Coimbatore: healthcare, FMCG, clothing, real estate, corporate, jewellery & styling and hotels.',
     path: '/industries', schema, image: '/images/industries/clothing/fashion-red-car.webp',
   });
   return (
@@ -74,14 +76,100 @@ export function IndustriesOverview() {
         </motion.h1>
         <p className="mt-6 max-w-[54ch] text-lg text-slate">Each industry has its own audience, rules and buying journey. Explore how EVM positions, creates and grows brands in each one.</p>
       </section>
-      <section className="wrap pb-20 md:pb-28"><IndustryGrid /></section>
+      <section className="wrap pb-20 md:pb-28"><DirectoryGrid /></section>
       <ServiceCTA title="Let's Grow Your Business Together." button="Start Your Project" secondary="Contact EVM" />
     </>
   );
 }
 
+/** Cover visual for a directory industry; designed placeholder when no photo yet. */
+function DirectoryArt({ d }: { d: IndustryDirectory }) {
+  if (d.cover) return <img src={d.cover.src} alt={d.cover.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />;
+  return (
+    <div role="img" aria-label={`${d.name} cover image to be added`} className="relative h-full w-full overflow-hidden bg-gradient-to-br from-teal-deep via-teal to-[#4fd0d2]">
+      <span aria-hidden className="absolute -right-10 -top-10 h-52 w-52 rounded-full border-[28px] border-white/15" />
+      <span aria-hidden className="absolute -bottom-16 -left-10 h-56 w-56 rounded-full bg-ink/15" />
+      <span className="absolute inset-0 grid place-items-center px-6 text-center font-display text-4xl font-bold tracking-[-0.02em] text-white/90">{d.name}</span>
+      <span className="absolute bottom-3 right-4 text-[10px] font-medium uppercase tracking-[0.1em] text-white/70">Cover image to be added</span>
+    </div>
+  );
+}
+
+function DirectoryGrid() {
+  return (
+    <div className="grid gap-8 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:gap-7">
+      {industryDirectory.map((d, i) => (
+        <motion.article key={d.slug} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 0.8, delay: (i % 3) * 0.1, ease }}>
+          <Link to={industryPath(d.slug)} className="group block">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-ink">
+              <div className="h-full w-full transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06]"><DirectoryArt d={d} /></div>
+              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
+              <div className="absolute inset-x-5 bottom-5 md:inset-x-6 md:bottom-6">
+                <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7fe3e5]">{d.clients.length} {d.clients.length === 1 ? 'company' : 'companies'}</span>
+                <h3 className="mt-1 font-display text-3xl font-bold tracking-[-0.02em] text-white">{d.name}</h3>
+              </div>
+              <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white text-ink transition-all duration-500 group-hover:rotate-45 group-hover:bg-teal group-hover:text-white"><ArrowUpRight size={18} /></span>
+            </div>
+            <p className="mt-4 text-[15px] leading-relaxed text-slate">{d.intro}</p>
+            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-deep">Explore industry <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+          </Link>
+        </motion.article>
+      ))}
+    </div>
+  );
+}
+
+/** Industry page for industries without a full write-up yet: hero + clients. */
+function DirectoryPage({ d }: { d: IndustryDirectory }) {
+  const path = industryPath(d.slug);
+  const schema = useMemo(() => [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Industries', path: '/industries' }, { name: d.name, path }])], [d, path]);
+  useSeo({ title: `${d.name} | Industries | Elite Vision Media`, description: `${d.intro} Clients and work by Elite Vision Media, Coimbatore.`, path, schema, image: d.cover?.src ?? '/images/services/digital-marketing.webp' });
+  const words = (d.heading ?? d.name).split(' ');
+  return (
+    <>
+      <section className="relative overflow-x-clip">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] [background:radial-gradient(55%_65%_at_80%_20%,rgba(1,154,157,.14),transparent_70%)]" />
+        <div className="wrap relative grid items-center gap-10 pb-14 pt-8 md:pb-20 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-[4vw] lg:pt-16">
+          <div>
+            <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Industries', to: '/industries' }, { label: d.name }]} />
+            <motion.span className="kicker" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>{d.name}</motion.span>
+            <h1 className="h-display text-[12vw] leading-[1.02] sm:text-[8vw] lg:text-[5vw] min-[1440px]:text-[72px]">
+              {words.map((w, i) => (
+                <span key={i} className="inline-block overflow-hidden pb-[0.1em] align-top">
+                  <motion.span className="inline-block" initial={{ y: '110%' }} animate={{ y: '0%' }} transition={{ duration: 0.9, delay: 0.1 + i * 0.06, ease }}>{w}&nbsp;</motion.span>
+                </span>
+              ))}
+            </h1>
+            <motion.p className="mt-5 max-w-[50ch] text-base text-slate md:text-lg" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.45, ease }}>{d.description ?? d.intro}</motion.p>
+            <motion.div className="mt-8 flex flex-col gap-3 sm:flex-row" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.6, ease }}>
+              <PillLink to="/contact">Start Your Project</PillLink>
+              <PillLink to="/industries" tone="outline">All Industries</PillLink>
+            </motion.div>
+          </div>
+          <motion.div className="relative mx-auto aspect-[4/5] w-full max-w-[480px] overflow-hidden rounded-[28px] bg-ink" initial={{ opacity: 0, clipPath: 'inset(10% 10% 10% 10% round 28px)' }} animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 28px)' }} transition={{ duration: 1.1, delay: 0.25, ease }}>
+            <DirectoryArt d={d} />
+          </motion.div>
+        </div>
+      </section>
+      {d.overview && (
+        <section className="bg-white">
+          <div className="wrap py-14 md:py-20"><p className="mx-auto max-w-[60ch] text-center text-lg leading-relaxed text-ink md:text-xl">{d.overview}</p></div>
+        </section>
+      )}
+      <ClientsSection name={d.name} slug={d.slug} clients={d.clients} />
+      <ServiceCTA title={`Have a ${d.name} Project in Mind?`} button="Let's Talk" text="Let's create something meaningful for your brand. Talk to our team about your next digital or creative project." />
+    </>
+  );
+}
+
+/** Upgraded industry-page UI, switched on per industry. Add a slug here to roll it out. */
+const enhancedUi: Partial<Record<string, { cta: string }>> = {
+  clothing: { cta: 'Have a Fashion Brand to Grow?' },
+};
+
 /* ───────────── /industries/:slug ───────────── */
 function IndustryDetail({ ind }: { ind: Industry }) {
+  const reduceMotion = useReducedMotion();
   const path = industryPath(ind.slug);
   const study = caseStudies.find((c) => c.slug === ind.caseStudy && isApproved(c.gate));
   const showStats = ind.stats && approvals[ind.stats.gate];
@@ -91,13 +179,14 @@ function IndustryDetail({ ind }: { ind: Industry }) {
   ], [ind, path]);
   useSeo({ title: ind.seo.title, description: ind.seo.description, path, schema, image: ind.image?.src ?? '/images/services/digital-marketing.webp', keywords: ind.seo.keywords });
   const words = ind.hero.title.split(' ');
+  const ui = enhancedUi[ind.slug];
 
   return (
     <>
       {/* Hero */}
       <section className="relative overflow-x-clip">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] [background:radial-gradient(55%_65%_at_80%_20%,rgba(1,154,157,.14),transparent_70%)]" />
-        <div className="wrap relative grid items-center gap-10 pb-14 pt-8 md:pb-20 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-[4vw] lg:pt-16">
+        <div className={`wrap relative grid items-center gap-10 pb-14 pt-8 md:pb-20 md:pt-12 ${ui ? 'lg:grid-cols-[1fr_1fr]' : 'lg:grid-cols-[1.1fr_0.9fr]'} lg:gap-[4vw] lg:pt-16`}>
           <div>
             <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Industries', to: '/industries' }, { label: ind.name }]} />
             <motion.span className="kicker" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>{ind.hero.kicker}</motion.span>
@@ -114,11 +203,15 @@ function IndustryDetail({ ind }: { ind: Industry }) {
               <PillLink to="/contact" tone="outline">Contact Us</PillLink>
             </motion.div>
           </div>
-          <motion.div className="relative mx-auto aspect-[4/5] w-full max-w-[480px] overflow-hidden rounded-[28px] bg-ink" initial={{ opacity: 0, clipPath: 'inset(10% 10% 10% 10% round 28px)' }} animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 28px)' }} transition={{ duration: 1.1, delay: 0.25, ease }}>
-            <IndustryArt industry={ind} />
+          <motion.div className={`relative mx-auto aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-ink ${ui ? 'max-w-[560px] shadow-[0_40px_80px_-40px_rgba(12,13,17,.55)]' : 'max-w-[480px]'}`} initial={reduceMotion ? false : { opacity: 0, clipPath: 'inset(10% 10% 10% 10% round 28px)' }} animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 28px)' }} transition={{ duration: 1.1, delay: 0.25, ease }}>
+            {ui
+              ? <motion.div className="h-full w-full" initial={reduceMotion ? false : { scale: 1.18 }} animate={{ scale: 1 }} transition={{ duration: 1.6, delay: 0.25, ease }}><IndustryArt industry={ind} /></motion.div>
+              : <IndustryArt industry={ind} />}
           </motion.div>
         </div>
       </section>
+
+      {directoryFor(ind.slug) && <ClientsSection name={ind.name} slug={ind.slug} clients={directoryFor(ind.slug)!.clients} />}
 
       {/* Intro */}
       <section className="bg-ink text-paper">
@@ -133,7 +226,7 @@ function IndustryDetail({ ind }: { ind: Industry }) {
         <CenteredHeading kicker={ind.name} title={ind.groupsTitle} />
         <div className={`grid gap-4 sm:grid-cols-2 ${ind.groups.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
           {ind.groups.map((g, i) => (
-            <motion.div key={g.title} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.07, ease }} className="group rounded-[22px] border border-mist bg-white p-6 transition-colors duration-500 hover:border-teal">
+            <motion.div key={g.title} initial={reduceMotion ? false : { opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 0.7, delay: i * 0.07, ease }} className={`group rounded-[22px] border border-mist bg-white p-6 transition-[border-color,box-shadow,transform] duration-500 hover:border-teal ${ui ? 'md:p-7 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-28px_rgba(1,154,157,.55)]' : ''}`}>
               <span className="font-display text-sm font-bold text-teal">{String(i + 1).padStart(2, '0')}</span>
               <h3 className="mt-3 font-display text-xl font-bold leading-tight tracking-[-0.01em]">{g.title}</h3>
               {g.items.length > 0 && <ul className="mt-4 space-y-2">{g.items.map((it) => <li key={it} className="flex gap-2 text-[14px] text-slate"><Check size={15} className="mt-0.5 flex-none text-teal" />{it}</li>)}</ul>}
@@ -165,7 +258,9 @@ function IndustryDetail({ ind }: { ind: Industry }) {
             {h.image && (
               <Reveal className={i % 2 ? 'lg:order-2' : ''}>
                 <div className="mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-[24px] bg-ink">
-                  <img src={h.image.src} alt={h.image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]" />
+                  {h.image.video
+                    ? <video src={h.image.video} poster={h.image.src} aria-label={h.image.alt} autoPlay={!reduceMotion} muted loop playsInline preload="metadata" className="h-full w-full object-cover" />
+                    : <img src={h.image.src} alt={h.image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]" />}
                 </div>
               </Reveal>
             )}
@@ -234,7 +329,9 @@ function IndustryDetail({ ind }: { ind: Industry }) {
         </div>
       </section>
 
-      <ServiceCTA title="Let's Grow Your Business Together." button="Start Your Project" secondary="Contact EVM" />
+      {ui
+        ? <ServiceCTA title={ui.cta} button="Let's Talk" text="Tell us about your label, your next collection or your launch. We'll come back with ideas, not a sales pitch." />
+        : <ServiceCTA title="Let's Grow Your Business Together." button="Start Your Project" secondary="Contact EVM" />}
     </>
   );
 }
@@ -242,7 +339,10 @@ function IndustryDetail({ ind }: { ind: Industry }) {
 export function IndustryPage() {
   const { slug } = useParams();
   const ind = industries.find((i) => i.slug === slug);
-  if (!ind) return <ComingSoon title="Industry not found" notFound />;
+  if (!ind) {
+    const d = directoryFor(slug);
+    return d ? <DirectoryPage key={d.slug} d={d} /> : <ComingSoon title="Industry not found" notFound />;
+  }
   return <IndustryDetail key={ind.slug} ind={ind} />;
 }
 

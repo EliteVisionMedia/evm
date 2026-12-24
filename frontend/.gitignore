@@ -2,3 +2,6 @@ node_modules
 dist
 .env
 tsconfig.tsbuildinfo
+# Keep environment files out of git (templates allowed).
+.env.*
+!.env.example

@@ -39,7 +39,7 @@ export interface Industry {
   groups: { title: string; items: string[] }[];
   groupsTitle: string;
   approach: { title: string; sub: string; steps: { title: string; text: string }[] };
-  highlights: { kicker: string; title: string; text: string; image?: { src: string; alt: string }; list?: string[] }[];
+  highlights: { kicker: string; title: string; text: string; image?: { src: string; alt: string; /** Muted looping video shown instead of the image (image becomes its poster). */ video?: string }; list?: string[] }[];
   gallery?: { src: string; alt: string; caption?: string }[];
   stats?: { gate: keyof typeof approvals; title: string; items: Stat[] };
   why: { title: string; points: { title: string; text?: string }[] };
@@ -56,6 +56,7 @@ export const industries: Industry[] = [
     name: 'Healthcare',
     tagline: 'Building healthcare brands that people trust.',
     card: 'Positioning, doctor-led content and digital growth for hospitals, fertility centres, dental clinics and doctors.',
+    image: { src: '/images/industries/healthcare/healthcare-surgeon.webp', alt: 'Surgeon in an operating theatre, healthcare shoot by Elite Vision Media' },
     seo: {
       title: 'Healthcare Marketing & Content Agency in Coimbatore | EVM',
       description: 'Brand positioning, doctor-led content and digital growth for hospitals, fertility centres, dental and speciality clinics and doctors, from Elite Vision Media.',
@@ -137,7 +138,7 @@ export const industries: Industry[] = [
     name: 'FMCG',
     tagline: 'Brands on shelf, brands people remember.',
     card: 'Strategy, premium product production and performance marketing for FMCG brands competing for attention on the shelf.',
-    image: { src: '/images/work/product/product-10.webp', alt: 'Chocolate bar pack photographed by Elite Vision Media' },
+    image: { src: '/images/work/product/product-12.webp', alt: 'Milk chocolate pack styled and photographed by Elite Vision Media' },
     seo: {
       title: 'FMCG Brand Marketing & Product Video Production | EVM Coimbatore',
       description: 'Brand strategy, product commercials, recipe videos, founder stories and performance marketing that help FMCG brands build awareness, trust and sales. Elite Vision Media.',
@@ -186,7 +187,6 @@ export const industries: Industry[] = [
         title: 'Formats that sell the product and the story.',
         text: 'From the shelf to the feed, we produce the content FMCG brands need at every stage.',
         list: ['Customer testimonials', 'Influencer collaborations', 'Distributor campaigns', 'Festival campaigns', 'Product commercials', 'Recipe videos', 'Founder stories', 'Manufacturing stories'],
-        image: { src: '/videos/reels/crumbor-r04.webp', alt: 'Frame from a bakery product reel produced by Elite Vision Media' },
       },
     ],
     why: {
@@ -207,7 +207,7 @@ export const industries: Industry[] = [
     name: 'Clothing',
     tagline: 'Fashion, reimagined.',
     card: 'Fashion campaigns, catalogue shoots, reels and brand films for clothing brands, from concept to distribution.',
-    image: { src: `${ci}/clothing/fashion-red-car.webp`, alt: 'Fashion campaign shoot with a model beside a red sports car by Elite Vision Media' },
+    image: { src: `${ci}/clothing/darte/darte-01.webp`, alt: 'Darte apparel photoshoot by Elite Vision Media' },
     seo: {
       title: 'Fashion & Clothing Brand Photography and Marketing | EVM Coimbatore',
       description: 'Fashion campaigns, model and catalogue shoots, reels, brand films and digital marketing for clothing brands. Creative production and digital growth by Elite Vision Media.',
@@ -261,13 +261,13 @@ export const industries: Industry[] = [
         kicker: 'Brand storytelling',
         title: "People don't just buy clothes. They buy the feeling.",
         text: 'We turn collections, founders and brand stories into content people can connect with.',
-        image: { src: `${ci}/clothing/fashion-brown-dress.webp`, alt: 'Model in a brown mesh dress, brand storytelling shoot by EVM' },
+        image: { src: '/videos/reels/brand-storytelling.webp', video: '/videos/reels/brand-storytelling.mp4', alt: 'Jewellery and fashion brand story film by EVM' },
       },
       {
         kicker: 'Reels & social content',
         title: "Don't just post. Make them stop scrolling.",
         text: 'Fashion moves fast. We create trend-aware, platform-native content designed to grab attention and keep your brand relevant.',
-        image: { src: '/videos/reels/reel-29.webp', alt: 'Frame from a fashion reel produced by EVM' },
+        image: { src: '/videos/reels/reel-29.webp', video: '/videos/reels/reel-29.mp4', alt: 'Fashion reel produced by EVM' },
       },
     ],
     gallery: [
@@ -369,7 +369,7 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
-export const industryPath = (s: IndustrySlug) => `/industries/${s}`;
+export const industryPath = (s: IndustrySlug | string) => `/industries/${s}`;
 export const caseStudyPath = (s: string) => `/case-studies/${s}`;
 export const isApproved = (g: keyof typeof approvals) => approvals[g];
 export const publicCaseStudies = () => caseStudies.filter((c) => approvals[c.gate]);

@@ -1,19 +1,20 @@
 const Contact = require('../models/Contact');
 const { sendEnquiryEmail } = require('./emailService');
 
-/** Persists a validated enquiry (only whitelisted fields), then emails the team. */
+/**
+ * Persists a validated enquiry (only whitelisted fields), then emails the team in the background.
+ * A repeated identical submission returns the original lead and sends no second email.
+ */
 async function createContact({ firstName, lastName, location, email, phone, services, message }) {
-  const doc = await Contact.create({ firstName, lastName, location, email, phone, services, message });
-  const lead = {
-    id: doc._id.toString(), firstName, lastName, location, email, phone, services, message,
-    createdAt: doc.createdAt, leadStatus: doc.status, assigned: doc.assigned, followUp: doc.followUp,
-  };
-  // Email problems never lose the lead: it is already saved, and the outcome is recorded on it.
-  // Sent in the background so the visitor gets an instant confirmation.
-  sendEnquiryEmail(lead)
-    .then((ok) => ok && Contact.updateOne({ _id: doc._id }, { emailSent: true }))
-    .catch((err) => console.error('[email] status update failed for lead', lead.id, '-', err.message));
-  return { id: lead.id, status: doc.status, createdAt: doc.createdAt };
+  const { lead, duplicate } = await Contact.createContact({ firstName, lastName, location, email, phone, services, message });
+
+  if (!duplicate) {
+    // The lead is already saved, so an email failure never loses it or creates a second row.
+    sendEnquiryEmail({ ...lead, leadStatus: lead.status })
+      .then((ok) => ok && Contact.markEmailSent(lead.id))
+      .catch((err) => console.error('[email] status update failed for lead', lead.id, '-', err.message));
+  }
+  return { id: lead.id, status: lead.status, createdAt: lead.createdAt, duplicate };
 }
 
 module.exports = { createContact };

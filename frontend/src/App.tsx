@@ -16,6 +16,8 @@ import VideoProduction from './pages/VideoProduction';
 import Work from './pages/Work';
 import ServiceDetailPage from './pages/ServiceDetailPage';
 import { CaseStudyPage, IndustriesOverview, IndustryPage } from './pages/Industries';
+import BrandPortfolioPage from './pages/BrandPortfolio';
+import WebsiteProjectPage from './pages/WebsiteProject';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import { servicePages } from './data/services';
@@ -51,6 +53,8 @@ export default function App() {
           <Route path="/services/:parent/:topic" element={<PageTransition><ServiceDetailPage /></PageTransition>} />
           <Route path="/industries" element={<PageTransition><IndustriesOverview /></PageTransition>} />
           <Route path="/industries/:slug" element={<PageTransition><IndustryPage /></PageTransition>} />
+          <Route path="/our-work/:slug" element={<PageTransition><WebsiteProjectPage /></PageTransition>} />
+          <Route path="/industries/:slug/:brand" element={<PageTransition><BrandPortfolioPage /></PageTransition>} />
           <Route path="/case-studies/:slug" element={<PageTransition><CaseStudyPage /></PageTransition>} />
           <Route path="/work" element={<PageTransition><Work /></PageTransition>} />
           <Route path="/about" element={<PageTransition><About /></PageTransition>} />

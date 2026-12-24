@@ -11,11 +11,11 @@ export default function FeaturedWork() {
         title="Work that delivers results."
         sub="A closer look at how we help brands solve problems, improve performance and grow. Sample projects shown until EVM's case studies are added."
       />
-      <div className="mb-6 flex justify-center">
+      {/* <div className="mb-6 flex justify-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-teal/40 bg-[#e6f4f4] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-teal-deep">
           <span className="h-1.5 w-1.5 rounded-full bg-teal" /> Sample
         </span>
-      </div>
+      </div> */}
       <IndustryGrid cta="View project" />
       <div className="mt-12 flex flex-wrap justify-center gap-3">
         <Button to="/industries" variant="dark">Explore industries</Button>

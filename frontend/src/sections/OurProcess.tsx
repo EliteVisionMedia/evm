@@ -6,10 +6,10 @@ import type { ProcessStep } from '../types';
 
 /** Card background photos (one per step). */
 const photos: Record<ProcessStep['theme'], string> = {
-  coal: '/images/process/discover.webp',
-  mist: '/images/process/strategy.webp',
-  'teal-soft': '/images/process/create.webp',
-  teal: '/images/process/deliver.webp',
+  coal: '/images/process/discover-v2.webp',
+  mist: '/images/process/strategy-v2.webp',
+  'teal-soft': '/images/process/create-v2.webp',
+  teal: '/images/process/deliver-v2.webp',
 };
 
 function CardBody({ step }: { step: ProcessStep }) {

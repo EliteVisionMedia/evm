@@ -1,12 +1,14 @@
+import { useReducedMotion } from 'motion/react';
 import Reveal from '../components/Reveal';
 
-const team = [
-  { cls: 'row-span-2', src: '/images/work/product/product-07.webp', alt: 'Campaign shoot by Elite Vision Media', pos: 'object-[60%_40%]' },
-  { cls: '', src: '/images/industries/clothing/fashion-red-car.webp', alt: 'Fashion campaign by Elite Vision Media', pos: 'object-[50%_25%]' },
-  { cls: '', src: '/videos/reels/showreel.webp', alt: 'Frame from the EVM showreel', pos: 'object-center' },
+const team: { cls: string; src: string; video?: string; alt: string; pos: string }[] = [
+  { cls: 'row-span-2', src: '/videos/reels/about-evm.webp', video: '/videos/reels/about-evm.mp4', alt: 'EVM video on web design, branding and growth', pos: 'object-center' },
+  { cls: '', src: '/videos/reels/about-tile.webp', video: '/videos/reels/about-tile.mp4', alt: 'EVM video', pos: 'object-center' },
+  { cls: '', src: '/videos/reels/video-project-15.webp', video: '/videos/reels/video-project-15.mp4', alt: 'EVM brand film', pos: 'object-center' },
 ];
 
 export default function About() {
+  const reduceMotion = useReducedMotion();
   return (
     <section id="about" className="wrap pb-16 md:pb-24 lg:pb-[7vw] min-[1440px]:pb-[100px]">
       <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-[5vw]">
@@ -28,10 +30,12 @@ export default function About() {
           </div>
         </Reveal>
 
-        <Reveal delay={0.1} className="grid grid-cols-[1.2fr_1fr] grid-rows-[150px_150px] gap-3 md:grid-rows-[200px_200px]">
+        <Reveal delay={0.1} className="grid grid-cols-[1.2fr_1fr] grid-rows-[190px_190px] gap-3 sm:grid-rows-[220px_220px] md:grid-rows-[240px_240px]">
           {team.map((t) => (
             <div key={t.src} className={`group relative overflow-hidden rounded-[18px] bg-ink ${t.cls}`}>
-              <img src={t.src} alt={t.alt} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover ${t.pos} transition-transform duration-[1000ms] group-hover:scale-[1.06]`} />
+              {t.video
+                ? <video src={t.video} poster={t.src} aria-label={t.alt} autoPlay={!reduceMotion} muted loop playsInline preload="metadata" className={`absolute inset-0 h-full w-full object-cover ${t.pos}`} />
+                : <img src={t.src} alt={t.alt} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover ${t.pos} transition-transform duration-[1000ms] group-hover:scale-[1.06]`} />}
             </div>
           ))}
         </Reveal>

@@ -50,7 +50,7 @@ export const services: Service[] = [
     description:
       'Performance campaigns on Meta and social content calendars and SEO, measured against leads rather than likes.',
     tags: ['Social Media', 'Paid Ads', 'SEO', 'Analytics'],
-    visual: "url('/images/services/digital-marketing.webp') center / cover no-repeat, #11131c",
+    visual: "url('/images/services/svc-digital-marketing.webp') center / cover no-repeat, #11131c",
     visualBadge: '',
   },
  {
@@ -61,7 +61,7 @@ export const services: Service[] = [
     description:
       'High-performance custom websites, full-stack web applications, and API-driven platforms engineered for speed and conversion.',
     tags: ['React & TypeScript', 'Full-Stack Web Apps', 'REST APIs & CMS', 'SEO & Speed Tuning'],
-    visual: "url('/images/services/web-design-laptop.webp') center / cover no-repeat, #11131c",
+    visual: "url('/images/services/svc-web-development.webp') center / cover no-repeat, #11131c",
     visualBadge: '',
   },
   {
@@ -71,7 +71,7 @@ export const services: Service[] = [
     title: 'Video Production',
     description: 'Brand films, ads, reels and product shoots, from script and shoot through edit and colour.',
     tags: ['Brand Films', 'Ads & Reels', 'Product Shoots', 'Post-production'],
-    visual: "url('/images/services/video-production.jpg') 58% center / cover no-repeat, #07070a",
+    visual: "url('/images/services/svc-video-production.webp') center / cover no-repeat, #07070a",
     visualBadge: '',
   },
 ];

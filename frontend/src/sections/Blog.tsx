@@ -1,9 +1,9 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import SectionHeading from '../components/SectionHeading';
 import Button from '../components/Button';
 
 /** SAMPLE posts. Replace with real articles (or a CMS feed) when EVM publishes them. */
-const posts = [
+const posts: Post[] = [
   {
     category: 'Digital Marketing',
     title: 'Why most local ad campaigns stop working after a month',
@@ -23,12 +23,13 @@ const posts = [
     title: 'Planning a brand film: what to decide before the shoot',
     excerpt: 'Sample article. Script, locations and cut-downs for reels.',
     art: 'bg-[radial-gradient(45%_55%_at_50%_45%,#2f2f3a,#07070a),radial-gradient(60%_60%_at_80%_20%,#019A9D,transparent_60%)]',
-    img: '/videos/reels/showreel.webp',
+    img: '/videos/reels/brand-film-blog.webp',
+    video: '/videos/reels/brand-film-blog.mp4',
   },
 ];
 
 const ease = [0.22, 1, 0.36, 1] as const;
-type Post = (typeof posts)[number];
+type Post = { category: string; title: string; excerpt: string; art: string; img: string; video?: string };
 
 function CategoryPill({ label }: { label: string }) {
   return (
@@ -49,6 +50,7 @@ function ViewButton() {
 }
 
 function PostCard({ post, featured, delay }: { post: Post; featured?: boolean; delay: number }) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.a
       href="/blog"
@@ -59,7 +61,11 @@ function PostCard({ post, featured, delay }: { post: Post; featured?: boolean; d
       className={`group grid gap-5 rounded-[20px] bg-white p-3 md:p-[18px] ${featured ? 'md:grid-cols-2 md:gap-10' : ''}`}
     >
       <div className={`relative overflow-hidden rounded-[14px] ${featured ? 'aspect-[4/3] md:aspect-square' : 'aspect-[16/10]'}`}>
-        <img src={post.img} alt="" loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06] ${post.art}`} />
+        {post.video ? (
+          <video src={post.video} poster={post.img} autoPlay={!reduceMotion} muted loop playsInline preload="metadata" aria-hidden="true" className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06] ${post.art}`} />
+        ) : (
+          <img src={post.img} alt="" loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06] ${post.art}`} />
+        )}
         <span className="absolute right-3 top-3 font-sans font-medium text-[10px] uppercase tracking-[0.08em] text-white/80 mix-blend-difference">SAMPLE</span>
       </div>
       <div className="flex flex-col px-1 pb-1 md:px-0 md:pb-0">

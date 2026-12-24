@@ -49,7 +49,7 @@ export default function TrustedClients() {
     <div>
       <span className="kicker">Social Proof</span>
       <h2 className="mt-1.5 font-display text-[36px] font-bold leading-[1.05] tracking-[-0.025em] text-ink sm:text-[44px] md:text-[48px]">
-        Trusted by <span className="text-teal">50+ Brands.</span>
+        Trusted by <span className="text-teal">500+ Brands.</span>
       </h2>
     </div>
 

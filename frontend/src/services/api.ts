@@ -1,8 +1,9 @@
 /**
- * API client for the EVM Express + MongoDB server (see /server).
- * In development Vite proxies /api to http://localhost:5000; in production set VITE_API_URL.
+ * API client for the EVM Express + MySQL server (see /server).
+ * In development Vite proxies /api to http://localhost:5000; in production VITE_API_BASE_URL
+ * (see .env.production) points at the hosted backend.
  */
-const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
+const BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/+$/, '');
 
 export interface ContactPayload {
   firstName: string;

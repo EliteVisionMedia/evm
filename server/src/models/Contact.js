@@ -1,41 +1,62 @@
-const mongoose = require('mongoose');
-const { isValidPhone } = require('../utils/validators');
+const crypto = require('crypto');
+const { query, withLockedTransaction } = require('../config/db');
 
-const contactSchema = new mongoose.Schema(
-  {
-    firstName: { type: String, required: [true, 'First name is required'], trim: true, maxlength: 60 },
-    lastName: { type: String, required: [true, 'Last name is required'], trim: true, maxlength: 60 },
-    location: { type: String, required: [true, 'Location is required'], trim: true, maxlength: 120 },
-    email: {
-      type: String,
-      required: [true, 'Email is required'],
-      trim: true,
-      lowercase: true,
-      maxlength: 254,
-      match: [/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, 'Email is invalid'],
-    },
-    phone: {
-      type: String,
-      required: [true, 'Phone number is required'],
-      trim: true,
-      validate: { validator: isValidPhone, message: 'Phone number is invalid' },
-    },
-    services: {
-      type: [{ type: String, trim: true, maxlength: 80 }],
-      required: true,
-      validate: { validator: (v) => Array.isArray(v) && v.length > 0, message: 'Select at least one service' },
-    },
-    message: { type: String, trim: true, default: '', maxlength: 5000 },
-    // CRM fields. `status` is the lead status (kept under its existing name for older records).
-    status: { type: String, enum: ['New', 'Contacted', 'In Progress', 'Converted', 'Closed'], default: 'New' },
-    assigned: { type: String, trim: true, maxlength: 80, default: 'Not Assigned' },
-    followUp: { type: String, enum: ['Pending', 'Scheduled', 'Done'], default: 'Pending' },
-    emailSent: { type: Boolean, default: false },
-  },
-  { timestamps: true, versionKey: false },
-);
+/** Identical submissions inside this window are treated as duplicates (double clicks, retries). */
+const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 
-contactSchema.index({ createdAt: -1 });
-contactSchema.index({ status: 1 });
+/** Fingerprint of an enquiry's content, used to detect repeated submissions. */
+function fingerprint({ firstName, lastName, location, email, phone, services, message }) {
+  const norm = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const parts = [firstName, lastName, location, email, phone.replace(/\D/g, ''), [...services].map(norm).sort().join('|'), message].map(norm);
+  return crypto.createHash('sha256').update(parts.join('\u0001')).digest('hex');
+}
 
-module.exports = mongoose.model('Contact', contactSchema);
+/** Maps a database row to the API/service shape. */
+const toLead = (r) => ({
+  id: String(r.id),
+  firstName: r.first_name,
+  lastName: r.last_name,
+  location: r.location,
+  email: r.email,
+  phone: r.phone,
+  services: typeof r.services === 'string' ? JSON.parse(r.services) : r.services,
+  message: r.message,
+  status: r.status,
+  assigned: r.assigned,
+  followUp: r.follow_up,
+  emailSent: !!r.email_sent,
+  createdAt: r.created_at,
+});
+
+/**
+ * Inserts a validated enquiry unless an identical one arrived within the duplicate window.
+ * A named lock serialises concurrent identical submissions so only one row is ever written.
+ * Returns { lead, duplicate }.
+ */
+async function createContact(data) {
+  const hash = fingerprint(data);
+  // The lock is held until after COMMIT, so a concurrent identical request always sees this row.
+  return withLockedTransaction(`evm_contact_${hash.slice(0, 40)}`, async (conn) => {
+    const since = new Date(Date.now() - DUPLICATE_WINDOW_MS);
+    const [existing] = await conn.execute(
+      'SELECT * FROM contacts WHERE dedupe_hash = ? AND created_at >= ? ORDER BY id DESC LIMIT 1',
+      [hash, since],
+    );
+    if (existing.length) return { lead: toLead(existing[0]), duplicate: true };
+
+    const now = new Date();
+    const [result] = await conn.execute(
+      `INSERT INTO contacts
+        (first_name, last_name, location, email, phone, services, message, dedupe_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [data.firstName, data.lastName, data.location, data.email, data.phone, JSON.stringify(data.services), data.message || '', hash, now, now],
+    );
+    const [rows] = await conn.execute('SELECT * FROM contacts WHERE id = ?', [result.insertId]);
+    return { lead: toLead(rows[0]), duplicate: false };
+  });
+}
+
+/** Records that the notification email was delivered to Resend. */
+const markEmailSent = (id) => query('UPDATE contacts SET email_sent = 1, updated_at = ? WHERE id = ?', [new Date(), id]);
+
+module.exports = { createContact, markEmailSent, fingerprint, DUPLICATE_WINDOW_MS };

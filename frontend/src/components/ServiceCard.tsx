@@ -6,29 +6,30 @@ import type { Service } from '../types';
 interface ServiceCardProps {
   service: Service;
   active: boolean;
-  onActivate: () => void;
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export default function ServiceCard({ service, active, onActivate }: ServiceCardProps) {
+export default function ServiceCard({ service, active }: ServiceCardProps) {
   const reduceMotion = useReducedMotion();
   const statCount = (service as Service & { statCount?: string }).statCount;
   const statLabel = (service as Service & { statLabel?: string }).statLabel;
 
   return (
     <article
-      onMouseEnter={onActivate}
-      onFocus={onActivate}
-      onClick={onActivate}
-      className={`relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen cursor-pointer border-t border-line transition-colors duration-500 last:border-b ${
-        active ? 'bg-ink text-paper' : 'bg-transparent text-ink hover:bg-mist/50'
+      className={`relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen border-t border-line transition-colors duration-500 ${
+        active ? 'bg-ink text-paper' : 'bg-transparent text-ink'
       }`}
     >
       <div className="wrap py-7 md:py-9 lg:py-11">
         {!active ? (
           /* COLLAPSED ROW */
-          <div className="grid items-center gap-4 md:grid-cols-[56px_1fr_auto] md:gap-8">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, ease }}
+            className="grid items-center gap-4 md:grid-cols-[56px_1fr_auto] md:gap-8"
+          >
             <span className="font-sans text-sm font-medium text-slate">
               {service.number}
             </span>
@@ -49,7 +50,7 @@ export default function ServiceCard({ service, active, onActivate }: ServiceCard
             </div>
 
             <Link
-              to={`/services#${service.id}`}
+              to={`/services/${service.id}`}
               onClick={(e) => e.stopPropagation()}
               className="group/more inline-flex shrink-0 items-center gap-2.5 text-sm font-bold md:justify-self-end"
             >
@@ -58,13 +59,13 @@ export default function ServiceCard({ service, active, onActivate }: ServiceCard
                 <ArrowUpRight size={18} />
               </span>
             </Link>
-          </div>
+          </motion.div>
         ) : (
           /* EXPANDED DARK PANEL */
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease }}
+            transition={{ duration: 0.55, ease }}
             className="grid gap-6 lg:grid-cols-[44px_minmax(0,340px)_1fr] lg:items-stretch lg:gap-8"
           >
             {/* 01 Number */}
@@ -112,7 +113,7 @@ export default function ServiceCard({ service, active, onActivate }: ServiceCard
                 </div>
 
                 <Link
-                  to={`/services#${service.id}`}
+                  to={`/services/${service.id}`}
                   onClick={(e) => e.stopPropagation()}
                   className="group/more inline-flex shrink-0 items-center gap-2 rounded-full bg-teal-deep px-5 py-3 text-xs font-semibold text-white transition-all duration-300 hover:bg-teal sm:text-sm"
                 >
