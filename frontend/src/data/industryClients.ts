@@ -77,7 +77,8 @@ export interface IndustryDirectory {
   description?: string;
   overview?: string;
   /** Cover / banner image. Absent = designed placeholder visual. */
-  cover?: { src: string; alt: string };
+  /** `fit: 'contain'` shows the whole image (e.g. a wide sign) over a blurred copy instead of cropping it. */
+  cover?: { src: string; alt: string; fit?: 'contain' };
   clients: ClientProject[];
 }
 
@@ -163,7 +164,7 @@ export const industryDirectory: IndustryDirectory[] = [
   },
   {
     slug: 'hotels',
-    name: 'Caffeine',
+    name: 'Cafés & Restaurants',
     intro: 'Cafés, restaurants and food-service brands creating experiences guests come back for.',
     clients: [c('hifive-cafe', 'Hifive Cafe', L('hotels', 'hifive-cafe')),
       { ...c('happy-ending', 'Happy Ending', L('hotels', 'happy-ending')), visuals: [{ src: '/videos/reels/happy-ending.webp', video: '/videos/reels/happy-ending.mp4', alt: 'Happy Ending reel by Elite Vision Media', shape: 'reel', category: 'Video Production' }] },
@@ -284,6 +285,6 @@ for (const [key, m] of Object.entries(clientMedia)) {
 // Industry covers from real client work.
 const ind = (s: string) => industryDirectory.find((d) => d.slug === s)!;
 ind('hotels').cover ??= { src: '/images/industries/hotels/hifive-cafe/photo-01.webp', alt: 'Hifive Cafe photographed by Elite Vision Media' };
-ind('corporate').cover ??= { src: '/images/industries/corporate/bosch/photo-01.webp', alt: 'Bosch signage photographed by Elite Vision Media' };
+ind('corporate').cover ??= { src: '/images/industries/corporate/bosch/photo-01.webp', alt: 'Bosch signage photographed by Elite Vision Media', fit: 'contain' };
 // Order as listed by EVM: Dara Fashions first in Jewellery & Styling.
 { const j = ind('jewellery-styling').clients; const k = j.findIndex((x) => x.slug === 'dara-fashions'); if (k > 0) j.unshift(...j.splice(k, 1)); }

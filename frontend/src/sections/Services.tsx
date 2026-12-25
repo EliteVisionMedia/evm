@@ -55,7 +55,7 @@ export default function Services() {
     <section id="services" className="section-pad overflow-x-clip [overflow-anchor:none]">
       <div className="wrap mb-10 text-center md:mb-14">
         <h2 className="h-display text-[8vw] font-bold tracking-[-0.02em] text-ink md:text-[48px] lg:text-[56px]">
-          What we offer / Service
+          What we offer.
         </h2>
         <p className="mx-auto mt-2.5 max-w-[38ch] text-sm text-slate sm:text-base">
           End to end solutions to build, grow, and scale your brand.

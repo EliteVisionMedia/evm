@@ -1,8 +1,12 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
+import DeviceMockup from '../components/work/DeviceMockup';
+import ScrollServices from '../components/services/ScrollServices';
+import { websiteBySlug } from '../data/portfolio';
 import ServiceSplitHero from '../components/services/ServiceSplitHero';
 import ServiceOverview from '../components/services/ServiceOverview';
-import ServiceFeatures from '../components/services/ServiceFeatures';
 import ProcessSection from '../components/services/ProcessSection';
 import ServiceFAQ from '../components/services/ServiceFAQ';
 import ServiceCTA from '../components/services/ServiceCTA';
@@ -59,45 +63,43 @@ const layouts = {
   ),
 };
 
+const dara = websiteBySlug('dara-fashions')!;
+const thendral = websiteBySlug('thendral-foods')!;
+
+/** Real client website (Dara Fashions) in desktop + phone frames that scroll gently on their own. */
 function HeroVisual() {
   return (
-    <div role="img" aria-label="Illustration of a responsive business website shown in a desktop browser and on a phone" className="relative aspect-[1.05] overflow-hidden rounded-[28px] bg-[#dff3f3] md:aspect-[1.2]">
-      <div aria-hidden className="absolute inset-0 [background:radial-gradient(55%_55%_at_80%_20%,#6fd3d4,transparent_65%),radial-gradient(45%_45%_at_10%_90%,rgba(1,154,157,.35),transparent_60%)]" />
-      <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, delay: 0.5, ease }} className="absolute left-[7%] right-[14%] top-[12%]">
-        <Browser>{layouts.business}</Browser>
-      </motion.div>
-      <motion.div
-        initial={{ y: 80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1, delay: 0.75, ease }}
-        className="absolute bottom-[7%] right-[6%] w-[30%] overflow-hidden rounded-[18px] border-[5px] border-ink bg-white shadow-2xl"
-      >
-        <div className="space-y-1.5 p-2">
-          <span className="block h-1.5 w-8 rounded bg-ink" />
-          <span className="block aspect-[4/3] rounded-md bg-[radial-gradient(60%_60%_at_60%_40%,#6fd3d4,#019A9D_60%,#017F82)]" />
-          <span className="block h-2 w-full rounded bg-ink" /><span className="block h-2 w-2/3 rounded bg-ink" />
-          <span className="block h-1 w-5/6 rounded bg-mist" /><span className="block h-3 w-12 rounded-full bg-teal" />
-        </div>
-      </motion.div>
-      <motion.span
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6, delay: 1.1, ease }}
-        className="absolute bottom-[10%] left-[7%] rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white md:text-sm"
-      >
-        Responsive · Fast · Clear
-      </motion.span>
-      <span className="sample-tag absolute right-4 top-4">Illustration</span>
+    <div className="relative">
+      <div className="relative">
+        <div className="relative"><DeviceMockup desktop={dara.screenshot} mobile={dara.mobileScreenshot} name={dara.name} url={dara.url?.replace(/^https?:\/\//, '').replace(/\/$/, '')} href={`/our-work/${dara.slug}`} hrefLabel={`See the ${dara.name} website project`} /></div>
+      </div>
+      <p className="mt-3 px-3 text-base text-ink/75">Client website: <Link to={`/our-work/${dara.slug}`} className="font-semibold text-teal-deep hover:underline">{dara.name}</Link>, designed and built by EVM.</p>
     </div>
   );
 }
 
-/** Interactive showcase of website types. Concept layouts, not client work. */
+/** A real screenshot inside a browser frame; scrolls down the page on hover/focus (still with reduced motion). */
+function ShotBrowser({ src, url, alt }: { src: string; url: string; alt: string }) {
+  return (
+    <Browser url={url}>
+      <div className="relative aspect-[4/3] overflow-hidden bg-white">
+        <img src={src} alt={alt} loading="lazy" decoding="async" className="absolute inset-x-0 top-0 w-full transition-transform duration-[4000ms] ease-in-out group-hover:-translate-y-[calc(100%-100cqw*0.75)] group-focus-visible:-translate-y-[calc(100%-100cqw*0.75)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
+      </div>
+    </Browser>
+  );
+}
+
+/**
+ * What we build. Online stores: real EVM client websites (Dara Fashions, Thendral Foods).
+ * Business websites and landing pages: labelled concept illustrations (no real example on the site yet).
+ */
 function Showcase() {
-  const items = [
-    { key: 'business' as const, title: 'Business websites', url: 'company.in' },
-    { key: 'store' as const, title: 'Online stores', url: 'store.in' },
-    { key: 'landing' as const, title: 'Landing pages', url: 'launch.in' },
+  const host = (u?: string) => (u ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const items: { title: string; sub: string; real?: { slug: string; name: string; src: string; url: string }; key?: keyof typeof layouts; url?: string }[] = [
+    { title: 'Online stores', sub: dara.name, real: { slug: dara.slug, name: dara.name, src: dara.screenshot!, url: host(dara.url) } },
+    { title: 'Online stores', sub: thendral.name, real: { slug: thendral.slug, name: thendral.name, src: thendral.screenshot!, url: host(thendral.url) } },
+    { title: 'Business websites', sub: 'Concept layout', key: 'business', url: 'company.in' },
+    { title: 'Landing pages', sub: 'Concept layout', key: 'landing', url: 'launch.in' },
   ];
   return (
     <section className="bg-ink text-paper">
@@ -107,64 +109,95 @@ function Showcase() {
             <span className="kicker !text-teal">What we build</span>
             <h2 className="h-display text-[9vw] leading-[1.05] md:text-[5vw] lg:text-[3.6vw] min-[1440px]:text-[52px]">From first page to full store.</h2>
           </div>
-          <p className="max-w-[36ch] text-white/60">Concept layouts showing the kinds of websites we design and develop. <span className="sample-tag !text-white/50">Illustrations, not client work</span></p>
+          <p className="max-w-[42ch] text-base text-white/80">The two online stores are real websites EVM designed and built. Business website and landing page cards are concept layouts. <span className="sample-tag !text-white/60">Illustrations, not client work</span></p>
         </div>
-        <div className="grid gap-5 md:grid-cols-3">
-          {items.map((it, i) => (
-            <motion.div
-              key={it.key}
-              initial={{ opacity: 0, y: 50, clipPath: 'inset(15% 0% 0% 0% round 22px)' }}
-              whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 22px)' }}
-              viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-              transition={{ duration: 0.9, delay: i * 0.1, ease }}
-              className="group rounded-[22px] bg-white/[0.05] p-4 ring-1 ring-white/10 transition-colors duration-500 hover:bg-white/[0.09] md:p-5"
-            >
-              <div className="relative aspect-[4/3.4] overflow-hidden rounded-[16px] bg-[radial-gradient(70%_70%_at_50%_0%,rgba(1,154,157,.5),transparent_70%)] p-[8%]">
-                <div className="transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.04]">
-                  <Browser url={it.url}>{layouts[it.key]}</Browser>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {items.map((it, i) => {
+            const card = (
+              <>
+                <div className="relative overflow-hidden rounded-[16px] bg-[radial-gradient(70%_70%_at_50%_0%,rgba(1,154,157,.5),transparent_70%)] p-[7%] [container-type:inline-size]">
+                  <div className="transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-1">
+                    {it.real ? <ShotBrowser src={it.real.src} url={it.real.url} alt={`${it.real.name} website homepage, designed and built by EVM`} /> : <Browser url={it.url}>{layouts[it.key!]}</Browser>}
+                  </div>
                 </div>
-              </div>
-              <h3 className="mt-5 font-display text-xl font-bold tracking-[-0.01em]">{it.title}</h3>
-            </motion.div>
-          ))}
+                <div className="mt-5 flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-xl font-bold tracking-[-0.01em]">{it.title}</h3>
+                    <p className={`mt-1 text-base ${it.real ? 'text-teal' : 'text-white/70'}`}>{it.real ? `Client website · ${it.sub}` : <>{it.sub} <span className="sample-tag !text-white/60">Illustration</span></>}</p>
+                  </div>
+                  {it.real && <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-white/10 transition-all duration-500 group-hover:rotate-45 group-hover:bg-teal"><ArrowUpRight size={18} /></span>}
+                </div>
+              </>
+            );
+            const cls = 'group block h-full rounded-[22px] bg-white/[0.05] p-4 ring-1 ring-white/10 transition-colors duration-500 hover:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal md:p-5';
+            return (
+              <motion.div key={it.sub + i}
+                initial={{ opacity: 0, y: 50, clipPath: 'inset(15% 0% 0% 0% round 22px)' }}
+                whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 22px)' }}
+                viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+                transition={{ duration: 0.9, delay: i * 0.1, ease }}>
+                {it.real ? <Link to={`/our-work/${it.real.slug}`} className={cls} aria-label={`${it.real.name}: see the website project`}>{card}</Link> : <div className={cls}>{card}</div>}
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-/** Pillars beside a device mockup that shrinks from desktop to phone as you scroll. */
+/** Which part of the real Dara Fashions homepage illustrates each point (fraction down the desktop screenshot). */
+const pillarViews: { at?: number; label: string }[] = [
+  { at: 0.745, label: '"Why Choose DARA?" section' },
+  { at: 0, label: 'Homepage hero' },
+  { at: 0.118, label: 'Menu and "Shop by Category"' },
+  { at: 0.6, label: 'Featured products with wishlist and cart' },
+  { label: 'The same site on a phone' },
+];
+
+/** The five points light up one by one on scroll; the preview pans to the matching part of a real client site. */
 function Pillars() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const width = useTransform(scrollYProgress, [0.2, 0.7], ['100%', '42%']);
-  const radius = useTransform(scrollYProgress, [0.2, 0.7], [14, 26]);
+  const reduce = useReducedMotion();
+  const list = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({ target: list, offset: ['start 70%', 'end 45%'] });
+  const n = wdPillars.items.length;
+  const [act, setAct] = useState(0);
+  useMotionValueEvent(scrollYProgress, 'change', (v) => setAct(Math.min(n - 1, Math.max(0, Math.floor(v * n)))));
+  const view = pillarViews[act];
+  const phone = view.at === undefined;
   return (
-    <section ref={ref} className="wrap section-pad">
+    <section className="wrap section-pad">
       <CenteredHeading kicker="Why it matters" title={wdPillars.title} sub={wdPillars.sub} />
-      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-[5vw]">
-        <div role="img" aria-label="Illustration of one website layout adapting from desktop to mobile" className="flex aspect-[4/3] items-center justify-center rounded-[28px] bg-[#e6f4f4] p-[6%]">
-          <motion.div style={{ width, borderRadius: radius }} className="overflow-hidden bg-white shadow-[0_30px_60px_-25px_rgba(1,127,130,.4)]">
-            {layouts.business}
-          </motion.div>
+      <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-[5vw]">
+        <div className="lg:sticky lg:top-[calc(var(--nav-h,96px)+32px)]">
+          <div role="img" aria-label={`${dara.name} website: ${view.label}`} className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[28px] bg-[#e6f4f4] p-[6%]">
+            <motion.div layout transition={{ duration: reduce ? 0 : 0.6, ease }} className={`relative overflow-hidden bg-white shadow-[0_30px_60px_-25px_rgba(1,127,130,.45)] ring-1 ring-black/5 ${phone ? 'aspect-[9/17] h-full rounded-[26px] border-[6px] border-ink' : 'aspect-[16/10] w-full rounded-[14px]'}`}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img key={phone ? 'm' : 'd'} src={phone ? dara.mobileScreenshot : dara.screenshot} alt="" initial={{ opacity: 0 }} animate={{ opacity: 1, y: phone ? '0%' : `-${(view.at ?? 0) * 100}%` }} exit={{ opacity: 0 }}
+                  transition={{ opacity: { duration: 0.25 }, y: { duration: reduce ? 0 : 0.9, ease } }} className="absolute inset-x-0 top-0 w-full" />
+              </AnimatePresence>
+            </motion.div>
+            <AnimatePresence mode="wait">
+              <motion.span key={act} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }}
+                className="absolute bottom-3 left-3 rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white shadow-lg md:bottom-4 md:left-4 md:text-sm">{view.label}</motion.span>
+            </AnimatePresence>
+          </div>
+          <p className="mt-3 text-base text-ink/75">Shown: <Link to={`/our-work/${dara.slug}`} className="font-semibold text-teal-deep hover:underline">{dara.name}</Link>, a client website by EVM.</p>
         </div>
-        <ol className="divide-y divide-mist">
-          {wdPillars.items.map((p, i) => (
-            <motion.li
-              key={p.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-              transition={{ duration: 0.6, delay: i * 0.06, ease }}
-              className="group flex gap-5 py-5"
-            >
-              <span className="font-display text-sm font-bold text-teal">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <h3 className="font-display text-xl font-bold tracking-[-0.01em] transition-colors group-hover:text-teal-deep">{p.title}</h3>
-                <p className="mt-1 text-slate">{p.text}</p>
-              </div>
-            </motion.li>
-          ))}
+        <ol ref={list} className="divide-y divide-mist">
+          {wdPillars.items.map((p, i) => {
+            const on = i === act;
+            return (
+              <li key={p.title} className="relative flex gap-5 py-6">
+                <span aria-hidden className={`absolute left-0 top-0 h-[2px] bg-teal transition-all duration-500 ${on ? 'w-full' : 'w-0'}`} />
+                <span className={`grid h-9 w-9 flex-none place-items-center rounded-full font-display text-sm font-bold transition-colors duration-500 ${on ? 'bg-teal text-white' : 'bg-[#e6f4f4] text-teal-deep'}`}>{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className={`font-display text-xl font-bold tracking-[-0.01em] transition-colors duration-500 ${on ? 'text-teal-deep' : 'text-ink'}`}>{p.title}</h3>
+                  <p className={`mt-1 text-base transition-colors duration-500 ${on ? 'text-ink/85' : 'text-ink/65'}`}>{p.text}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
@@ -189,7 +222,8 @@ export default function WebDesign() {
         secondary={{ label: 'View Our Work', to: '/work' }}
       />
       <ServiceOverview {...wdOverview} />
-      <ServiceFeatures
+      <ScrollServices
+        tone="light"
         kicker="What we offer"
         title="Our website design & development services."
         sub="Comprehensive website solutions designed around your business requirements."

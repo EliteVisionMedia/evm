@@ -44,7 +44,7 @@ export default function ServiceFAQ({ title, faqs }: { title: string; faqs: { q: 
                       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="max-w-[62ch] pb-6 pr-12 text-[15px] leading-[1.75] text-slate md:text-base">{f.a}</p>
+                      <p className="max-w-[62ch] pb-6 pr-12 text-base leading-[1.75] text-ink/80">{f.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>

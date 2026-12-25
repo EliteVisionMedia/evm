@@ -30,11 +30,11 @@ export const journey = [
 ];
 
 /** Same four values and wording as the approved homepage section. */
-export const aboutValues: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Network, title: 'Collaboration', text: 'Great work doesn’t happen in isolation. Strategists, designers, developers and filmmakers work as one team with you, from first brief to launch, so every idea is tested, refined and aligned with your goals.' },
-  { icon: Lightbulb, title: 'Innovation', text: 'We push beyond the expected, trying new formats, platforms and tools early, and keeping what actually works for your audience. Fresh ideas, backed by results.' },
-  { icon: ShieldCheck, title: 'Integrity', text: 'Honest timelines, transparent reporting and clear pricing. No vanity metrics and no misleading claims, just work rooted in trust and a genuine commitment to your growth.' },
-  { icon: Clapperboard, title: 'Craft', text: 'Every frame, page and post is finished properly, because details are what people remember. We sweat the small things so your brand looks and feels considered everywhere.' },
+export const aboutValues: { icon: LucideIcon; title: string; text: string; short: string }[] = [
+  { icon: Network, title: 'Collaboration', text: 'Great work doesn’t happen in isolation. Strategists, designers, developers and filmmakers work as one team with you, from first brief to launch, so every idea is tested, refined and aligned with your goals.', short: 'Strategists, designers, developers and filmmakers work as one team with you.' },
+  { icon: Lightbulb, title: 'Innovation', text: 'We push beyond the expected, trying new formats, platforms and tools early, and keeping what actually works for your audience. Fresh ideas, backed by results.', short: 'We push beyond the expected. Fresh ideas, backed by results.' },
+  { icon: ShieldCheck, title: 'Integrity', text: 'Honest timelines, transparent reporting and clear pricing. No vanity metrics and no misleading claims, just work rooted in trust and a genuine commitment to your growth.', short: 'Honest timelines, transparent reporting and clear pricing.' },
+  { icon: Clapperboard, title: 'Craft', text: 'Every frame, page and post is finished properly, because details are what people remember. We sweat the small things so your brand looks and feels considered everywhere.', short: 'Every frame, page and post is finished properly.' },
 ];
 
 export const capabilities = [

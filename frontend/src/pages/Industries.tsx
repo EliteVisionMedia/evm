@@ -63,18 +63,21 @@ export function IndustriesOverview() {
   const schema = useMemo(() => [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Industries', path: '/industries' }])], []);
   useSeo({
     title: 'Industries We Serve | Elite Vision Media',
-    description: 'Industry-wise client portfolio from Elite Vision Media, Coimbatore: healthcare, FMCG, clothing, real estate, corporate, jewellery & styling and hotels.',
+    description: 'Industry-wise client portfolio from Elite Vision Media, Coimbatore: healthcare, FMCG, clothing, real estate, corporate, jewellery & styling and cafés & restaurants.',
     path: '/industries', schema, image: '/images/industries/clothing/fashion-red-car.webp',
   });
   return (
     <>
-      <section className="wrap pb-12 pt-8 md:pb-16 md:pt-12 lg:pt-16">
-        <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Industries' }]} />
-        <motion.span className="kicker" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>Industries</motion.span>
-        <motion.h1 className="h-display max-w-[16ch] text-[12vw] leading-[1] md:text-[7vw] lg:text-[5.6vw] min-[1440px]:text-[80px]" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease }}>
-          Built for the industries we know.
-        </motion.h1>
-        <p className="mt-6 max-w-[54ch] text-lg text-slate">Each industry has its own audience, rules and buying journey. Explore how EVM positions, creates and grows brands in each one.</p>
+      <section className="wrap grid items-center gap-10 pb-12 pt-8 md:pb-16 md:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:pt-16">
+        <div>
+          <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Industries' }]} />
+          <motion.span className="kicker" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>Industries</motion.span>
+          <motion.h1 className="h-display max-w-[16ch] text-[12vw] leading-[1] md:text-[7vw] lg:text-[4.6vw] min-[1440px]:text-[72px]" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease }}>
+            Built for the industries we know.
+          </motion.h1>
+          <p className="mt-6 max-w-[54ch] text-lg text-slate">Each industry has its own audience, rules and buying journey. Explore how EVM positions, creates and grows brands in each one.</p>
+        </div>
+        <HeaderCollage />
       </section>
       <section className="wrap pb-20 md:pb-28"><DirectoryGrid /></section>
       <ServiceCTA title="Let's Grow Your Business Together." button="Start Your Project" secondary="Contact EVM" />
@@ -82,8 +85,38 @@ export function IndustriesOverview() {
   );
 }
 
+/** Real EVM project photos for the header collage (each from the industry it represents). */
+const collage = [
+  { src: '/images/industries/healthcare/healthcare-surgeon.webp', alt: 'Healthcare shoot by Elite Vision Media', cls: 'row-span-2' },
+  { src: '/images/industries/clothing/darte/darte-01.webp', alt: 'Darte apparel photoshoot by Elite Vision Media', cls: '' },
+  { src: '/images/industries/hotels/hifive-cafe/photo-01.webp', alt: 'Hifive Cafe photographed by Elite Vision Media', cls: '' },
+  { src: '/images/work/product/product-15.webp', alt: 'Jewellery shoot by Elite Vision Media', cls: '' },
+  { src: '/images/work/product/product-12.webp', alt: 'Product photography by Elite Vision Media', cls: '' },
+];
+
+function HeaderCollage() {
+  const reduce = useReducedMotion();
+  return (
+    <div className="grid h-[clamp(240px,62vw,440px)] grid-cols-3 grid-rows-2 gap-2.5 sm:gap-3 lg:h-[clamp(340px,34vw,500px)]">
+      {collage.map((p, i) => (
+        <motion.div key={p.src} className={`overflow-hidden rounded-[18px] bg-mist md:rounded-[22px] ${p.cls}`}
+          initial={reduce ? false : { opacity: 0, scale: 0.92, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.25 + i * 0.09, ease }}>
+          <img src={p.src} alt={p.alt} decoding="async" className="h-full w-full object-cover" />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 /** Cover visual for a directory industry; designed placeholder when no photo yet. */
 function DirectoryArt({ d }: { d: IndustryDirectory }) {
+  if (d.cover?.fit === 'contain') return (
+    <div className="relative h-full w-full overflow-hidden">
+      <img src={d.cover.src} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl brightness-75" />
+      <img src={d.cover.src} alt={d.cover.alt} loading="lazy" decoding="async" className="relative h-full w-full object-contain" />
+    </div>
+  );
   if (d.cover) return <img src={d.cover.src} alt={d.cover.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />;
   return (
     <div role="img" aria-label={`${d.name} cover image to be added`} className="relative h-full w-full overflow-hidden bg-gradient-to-br from-teal-deep via-teal to-[#4fd0d2]">
@@ -95,18 +128,70 @@ function DirectoryArt({ d }: { d: IndustryDirectory }) {
   );
 }
 
+/**
+ * Client logos for a card as an overlapping avatar stack: up to 3 logos, then "+N", then "N brands".
+ * Circles animate in one by one when the card scrolls into view. Hovering a circle (or keyboard focus on
+ * the card, for the first circle) grows it to 48px, brings it to the front and shows the brand name.
+ * Touch screens get 32px circles. Only clients with a logo file are shown; a failed logo hides itself.
+ */
+function CardLogos({ d }: { d: IndustryDirectory }) {
+  const reduce = useReducedMotion();
+  const logos = d.clients.filter((c) => c.logo);
+  const total = d.clients.length;
+  const label = <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.12em] text-[#7fe3e5] [text-shadow:0_1px_6px_rgba(0,0,0,.6)]">{total} {total === 1 ? 'brand' : 'brands'}</span>;
+  if (!logos.length) return <div className="flex h-10 items-center">{label}</div>;
+  const shown = logos.slice(0, 3);
+  const rest = total - shown.length;
+  // 40px circles overlapping by 40% (16px); 32px on touch screens (13px overlap).
+  const circle = 'relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white ring-[1.5px] ring-white shadow-[0_3px_10px_rgba(0,0,0,.3)] [@media(hover:hover)]:h-10 [@media(hover:hover)]:w-10';
+  const overlap = '-ml-[13px] [@media(hover:hover)]:-ml-4';
+  const pop = (k: number) => ({
+    initial: reduce ? false as const : { opacity: 0, x: -10, scale: 0.6 },
+    whileInView: { opacity: 1, x: 0, scale: 1 },
+    viewport: { once: true },
+    transition: { duration: 0.45, delay: 0.25 + k * 0.1, ease },
+  });
+  return (
+    <div className="flex h-10 items-center gap-3">
+      <ul aria-label={`${d.name} clients: ${d.clients.map((c) => c.name).join(', ')}`} className="flex items-center">
+        {shown.map((c, k) => (
+          <motion.li key={c.slug} {...pop(k)} style={{ zIndex: k + 1 }}
+            className={`group/logo ${circle} ${k ? overlap : ''} hover:!z-30 ${k === 0 ? '[@media(hover:hover)]:group-focus-visible:!z-30' : ''}`}>
+            <span className={`grid h-full w-full place-items-center rounded-full bg-white p-[5px] ring-[1.5px] ring-white transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] [@media(hover:hover)]:p-1.5 [@media(hover:hover)]:group-hover/logo:scale-[1.2] [@media(hover:hover)]:group-hover/logo:shadow-[0_6px_18px_rgba(0,0,0,.35)] ${k === 0 ? '[@media(hover:hover)]:group-focus-visible:scale-[1.2]' : ''}`}>
+              <img src={c.logo} alt="" loading="lazy" decoding="async" className="h-full w-full rounded-full object-contain" onError={(e) => { (e.currentTarget.closest('li') as HTMLElement).style.display = 'none'; }} />
+            </span>
+            <span role="tooltip" className={`pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover/logo:translate-y-0 group-hover/logo:opacity-100 ${k === 0 ? '[@media(hover:hover)]:group-focus-visible:translate-y-0 [@media(hover:hover)]:group-focus-visible:opacity-100' : ''}`}>{c.name}</span>
+          </motion.li>
+        ))}
+        {rest > 0 && (
+          <motion.li {...pop(shown.length)} style={{ zIndex: shown.length + 1 }} aria-label={`and ${rest} more`}
+            className={`${circle} ${overlap} text-[11px] font-bold text-ink [@media(hover:hover)]:text-[13px]`}>+{rest}</motion.li>
+        )}
+      </ul>
+      {label}
+    </div>
+  );
+}
+
 function DirectoryGrid() {
+  const reduce = useReducedMotion();
+  const rise = (i: number) => ({
+    initial: reduce ? false as const : { opacity: 0, y: 48 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-6% 0px' },
+    transition: { duration: 0.75, delay: (i % 3) * 0.12, ease },
+  });
   return (
     <div className="grid gap-8 sm:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:gap-7">
       {industryDirectory.map((d, i) => (
-        <motion.article key={d.slug} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 0.8, delay: (i % 3) * 0.1, ease }}>
-          <Link to={industryPath(d.slug)} className="group block">
+        <motion.article key={d.slug} {...rise(i)}>
+          <Link to={industryPath(d.slug)} className="group -m-2.5 block h-[calc(100%+20px)] rounded-[30px] p-2.5 outline outline-2 outline-offset-0 outline-transparent transition-[outline-color] duration-300 hover:outline-teal/25 focus-visible:outline-teal md:-m-3 md:h-[calc(100%+24px)] md:p-3">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-ink">
-              <div className="h-full w-full transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06]"><DirectoryArt d={d} /></div>
-              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
+              <div className="h-full w-full transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"><DirectoryArt d={d} /></div>
+              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 via-30% to-transparent to-60%" />
               <div className="absolute inset-x-5 bottom-5 md:inset-x-6 md:bottom-6">
-                <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7fe3e5]">{d.clients.length} {d.clients.length === 1 ? 'company' : 'companies'}</span>
-                <h3 className="mt-1 font-display text-3xl font-bold tracking-[-0.02em] text-white">{d.name}</h3>
+                <CardLogos d={d} />
+                <h3 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.02em] text-white">{d.name}</h3>
               </div>
               <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white text-ink transition-all duration-500 group-hover:rotate-45 group-hover:bg-teal group-hover:text-white"><ArrowUpRight size={18} /></span>
             </div>
@@ -115,6 +200,19 @@ function DirectoryGrid() {
           </Link>
         </motion.article>
       ))}
+      <motion.article {...rise(industryDirectory.length)}>
+        <Link to="/contact" className="group -m-2.5 block h-[calc(100%+20px)] rounded-[30px] p-2.5 outline outline-2 outline-offset-0 outline-transparent transition-[outline-color] duration-300 hover:outline-teal/25 focus-visible:outline-teal md:-m-3 md:h-[calc(100%+24px)] md:p-3">
+          <div className="relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[24px] bg-gradient-to-br from-teal-deep via-teal to-[#4fd0d2] p-6 md:p-7">
+            <span aria-hidden className="absolute -right-12 -top-12 h-56 w-56 rounded-full border-[30px] border-white/15 transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110 motion-reduce:transition-none" />
+            <span aria-hidden className="absolute -bottom-16 -left-12 h-60 w-60 rounded-full bg-ink/15 transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110 motion-reduce:transition-none" />
+            <span className="relative text-xs font-semibold uppercase tracking-[0.12em] text-white/80">Not listed?</span>
+            <h3 className="relative font-display text-[clamp(30px,3.4vw,44px)] font-bold leading-[1.05] tracking-[-0.02em] text-white">Your industry?<br />Let&rsquo;s talk.</h3>
+            <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white text-ink transition-all duration-500 group-hover:rotate-45 group-hover:bg-ink group-hover:text-white"><ArrowUpRight size={18} /></span>
+          </div>
+          <p className="mt-4 text-[15px] leading-relaxed text-slate">We adapt our photography, video, web and branding work to new sectors. Tell us about yours.</p>
+          <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-deep">Contact EVM <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+        </Link>
+      </motion.article>
     </div>
   );
 }

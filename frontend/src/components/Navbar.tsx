@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink as RouterNavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
@@ -31,7 +31,6 @@ const darkHeroRoutes = new Set<string>([]);
 export default function Navbar() {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [dropdown, setDropdown] = useState(false);
   const [mobileServices, setMobileServices] = useState(false);
@@ -55,11 +54,19 @@ export default function Navbar() {
           ? pathname.startsWith('/industries') || pathname.startsWith('/case-studies')
           : pathname === to && !hash;
 
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 40);
-    setHidden(y > 200 && y > prev && !open);
-  });
+  // The navbar always stays at the top (it used to hide on scroll-down and slide back in on any upward
+  // scroll, which made it reappear over headings when a section nudged the page).
+  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 40));
+
+  // Publish the real navbar height (--nav-h) so pinned sections sit exactly below it.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--nav-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     setOpen(false);
@@ -86,10 +93,12 @@ export default function Navbar() {
   return (
     <>
       <motion.header
-        className="sticky top-0 z-50"
+        ref={headerRef}
+        // Fixed (not sticky) and on its own compositor layer: a sticky header with backdrop blur can be painted
+        // at a stale scroll position by the browser while heavy scroll-linked sections update, which made it
+        // show up mid-screen over the content.
+        className="fixed inset-x-0 top-0 z-50 [backface-visibility:hidden] [transform:translateZ(0)]"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
-        animate={{ y: hidden ? '-110%' : '0%' }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       >
         <div
           className={`transition-[background-color,box-shadow,backdrop-filter,color] duration-300 ${
@@ -296,6 +305,8 @@ export default function Navbar() {
           </nav>
         </div>
       </motion.header>
+      {/* Holds the navbar's space in the page (its unscrolled height: 80px phones, 96px desktop). */}
+      <div aria-hidden className="h-20 md:h-24" style={{ marginTop: 'env(safe-area-inset-top, 0px)' }} />
 
       <AnimatePresence>
         {open && (

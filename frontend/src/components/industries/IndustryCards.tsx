@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, HeartPulse } from 'lucide-react';
 import { caseStudyPath, industries, industryPath, type CaseStudy, type Industry } from '../../data/industries';
 
@@ -19,15 +19,22 @@ export function IndustryArt({ industry, className = '' }: { industry: Industry; 
 }
 
 export function IndustryCard({ industry, i = 0, cta = 'Explore industry' }: { industry: Industry; i?: number; cta?: string }) {
+  const reduce = useReducedMotion();
   return (
     <motion.article
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-8% 0px' }}
-      transition={{ duration: 0.8, delay: i * 0.1, ease }}
+      transition={{ duration: 0.8, delay: i * 0.2, ease }}
     >
       <Link to={industryPath(industry.slug)} className="group block">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-ink">
+        <motion.div
+          className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-ink"
+          initial={reduce ? false : { clipPath: 'inset(12% 8% 0% 8% round 24px)' }}
+          whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 24px)' }}
+          viewport={{ once: true, margin: '-8% 0px' }}
+          transition={{ duration: 1, delay: i * 0.2 + 0.1, ease }}
+        >
           <div className="h-full w-full transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06]">
             <IndustryArt industry={industry} />
           </div>
@@ -39,7 +46,7 @@ export function IndustryCard({ industry, i = 0, cta = 'Explore industry' }: { in
           <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white text-ink transition-all duration-500 group-hover:rotate-45 group-hover:bg-teal group-hover:text-white">
             <ArrowUpRight size={18} />
           </span>
-        </div>
+        </motion.div>
         <p className="mt-4 text-[15px] leading-relaxed text-slate">{industry.card}</p>
         <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-deep">
           {cta} <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

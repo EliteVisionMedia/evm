@@ -30,12 +30,13 @@ export default function ServiceSplitHero({ kicker, title, subtitle, crumb, paren
     <section className={`${dark || bgVideo ? 'bg-ink text-paper' : ''} ${bgVideo ? 'relative isolate overflow-hidden' : ''}`}>
       {bgVideo && (
         <>
-          <video src={bgVideo.src} poster={bgVideo.poster} autoPlay={!reduce} muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(12,13,17,.92)_0%,rgba(12,13,17,.7)_45%,rgba(12,13,17,.25)_100%)]" />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-ink to-transparent" />
+          <video src={bgVideo.src} poster={bgVideo.poster} autoPlay={!reduce} muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 -z-10 h-full w-full scale-[1.25] object-cover" />
+          {/* Lighter scrim so the footage reads bright: dark only behind the text column (phones: behind the lower text block). */}
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(12,13,17,.35)_0%,rgba(12,13,17,.55)_40%,rgba(12,13,17,.88)_100%)] md:bg-[linear-gradient(90deg,rgba(12,13,17,.88)_0%,rgba(12,13,17,.62)_38%,rgba(12,13,17,.12)_70%,rgba(12,13,17,0)_100%)]" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-ink to-transparent" />
         </>
       )}
-      <div className={`wrap grid items-center gap-10 ${bgVideo ? 'grid-cols-1 min-h-[78vh] pb-20 pt-10 md:min-h-[82vh] md:pb-24 md:pt-14' : 'pb-14 pt-8 md:pb-20 md:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-[4vw] lg:pb-24 lg:pt-16'}`}>
+      <div className={`wrap grid items-center gap-10 ${bgVideo ? 'grid-cols-1 min-h-[calc(100svh-80px)] md:min-h-[calc(100svh-96px)] content-end pb-24 pt-10 md:content-center md:pb-24 md:pt-14' : 'pb-14 pt-8 md:pb-20 md:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-[4vw] lg:pb-24 lg:pt-16'}`}>
         <div className={bgVideo ? 'min-w-0 max-w-[760px]' : undefined}>
           <motion.nav
             aria-label="Breadcrumb"
@@ -69,7 +70,7 @@ export default function ServiceSplitHero({ kicker, title, subtitle, crumb, paren
             ))}
           </h1>
           <motion.p
-            className={`mt-5 max-w-[48ch] text-base md:text-lg ${dark ? 'text-white/70' : 'text-slate'}`}
+            className={`mt-5 max-w-[48ch] text-base md:text-lg ${bgVideo ? 'text-white/90 [text-shadow:0_1px_12px_rgba(0,0,0,.5)]' : dark ? 'text-white/70' : 'text-slate'}`}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.5, ease }}

@@ -11,7 +11,7 @@ interface ServiceHeroProps {
 /** Large centred hero with a line-by-line reveal, shared by every services page. */
 export default function ServiceHero({ kicker = 'Services', title, subtitle }: ServiceHeroProps) {
   return (
-    <section className="wrap flex flex-col items-center pb-14 pt-14 text-center md:pb-20 md:pt-24 lg:pb-24 lg:pt-28">
+    <section className="wrap flex flex-col items-center pb-8 pt-8 text-center md:pb-12 md:pt-14 lg:pb-14 lg:pt-16">
       <motion.span
         className="kicker"
         initial={{ opacity: 0, y: 12 }}

@@ -38,8 +38,8 @@ export default function TrustedClients() {
           animation: clients-scroll-forever 28s linear infinite !important;
           animation-play-state: running !important;
         }
-        .clients-marquee-forever:hover {
-          animation-play-state: running !important;
+        @media (prefers-reduced-motion: reduce) {
+          .clients-marquee-forever { animation: none !important; }
         }
       `}</style>
 
@@ -65,7 +65,7 @@ export default function TrustedClients() {
   </div>
 </div>
       {/* Full-Bleed White Card Marquee Track */}
-      <div className="relative mt-10 w-full overflow-hidden py-2 md:mt-12">
+      <div className="relative mt-10 w-full overflow-hidden py-2 motion-reduce:overflow-x-auto md:mt-12">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-paper to-transparent sm:w-20"
@@ -75,9 +75,9 @@ export default function TrustedClients() {
           className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-paper to-transparent sm:w-20"
         />
 
-        <div className="clients-marquee-forever flex w-max gap-4 sm:gap-6 will-change-transform">
+        <div className="clients-marquee-forever flex w-max will-change-transform [backface-visibility:hidden]">
           {[...logos, ...logos].map((l, i) => (
-            <div key={`${l.name}-${i}`} aria-hidden={i >= logos.length} className="flex-none">
+            <div key={`${l.name}-${i}`} aria-hidden={i >= logos.length} className="flex-none pr-4 sm:pr-6">
               <LogoItem logo={l} />
             </div>
           ))}

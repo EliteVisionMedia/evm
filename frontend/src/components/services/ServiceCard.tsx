@@ -7,7 +7,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 /** Overview card: visual, number, title, summary and an "Explore Service" link. The whole card is clickable. */
 /** Simple motif per service so each visual reads at a glance (until real photography is added). */
-function Motif({ slug }: { slug: string }) {
+export function Motif({ slug }: { slug: string }) {
   if (slug === 'digital-marketing')
     return (
       <div className="absolute inset-x-[14%] bottom-[16%] flex h-[46%] items-end gap-[5%]">
@@ -24,6 +24,17 @@ function Motif({ slug }: { slug: string }) {
         <span className="mx-3 mt-3 block h-2 w-[45%] rounded bg-mist" />
         <span className="mx-3 mt-2 block h-2 w-[30%] rounded bg-mist" />
       </div>
+    );
+  if (slug === 'video-production')
+    return (
+      <>
+        {/* EVM's own production kit (photo supplied by EVM). */}
+        <img src="/images/services/video-production-gear.webp" alt="Elite Vision Media video production gear: Sony cameras, lenses, gimbal, tripod and lights" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <span aria-hidden className="absolute inset-0 bg-black/20" />
+        <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-teal text-white shadow-[0_0_0_10px_rgba(1,154,157,.25)] transition-transform duration-500 group-hover:scale-110">
+          <Play size={22} fill="currentColor" />
+        </span>
+      </>
     );
   return (
     <>

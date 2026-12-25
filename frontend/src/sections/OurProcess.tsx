@@ -147,26 +147,57 @@ function DesktopStairs() {
   );
 }
 
-/** Mobile: alternating offset stack */
-function MobileStack() {
+/** Phones: swipeable cards, the next one peeking in, with progress dots. Native scroll-snap, no hijacking. */
+function MobileCarousel() {
   const reduce = useReducedMotion();
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const onScroll = () => {
+    const el = track.current; if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null; if (!card) return;
+    setActive(Math.min(processSteps.length - 1, Math.round(el.scrollLeft / (card.offsetWidth + 14))));
+  };
+  const go = (i: number) => {
+    const el = track.current; const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' });
+  };
   return (
     <div className="md:hidden">
       <Heading />
-      <div className="mt-8 flex flex-col gap-5">
-        {processSteps.map((s, i) => (
-          <motion.div
-            key={s.number}
-            initial={reduce ? false : { opacity: 0, y: 60, rotate: i % 2 ? 3 : -3 }}
-            whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-            viewport={{ once: true, margin: '-15% 0px' }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className={`h-[440px] w-[86%] ${i % 2 ? 'self-end' : 'self-start'}`}
-          >
-            <CardBody step={s} />
-          </motion.div>
-        ))}
-      </div>
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-10% 0px' }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div
+          ref={track}
+          onScroll={onScroll}
+          role="region"
+          aria-label="Our process steps, swipe to see more"
+          className="-mx-4 mt-8 flex snap-x snap-mandatory gap-[14px] overflow-x-auto scroll-px-4 px-4 pb-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {processSteps.map((s) => (
+            <div key={s.number} className="h-[440px] w-[82%] shrink-0 snap-start">
+              <CardBody step={s} />
+            </div>
+          ))}
+        </div>
+        <div className="-mt-6 flex justify-center" aria-label="Choose a step">
+          {processSteps.map((s, i) => (
+            <button
+              key={s.number}
+              type="button"
+              onClick={() => go(i)}
+              aria-label={`Step ${s.number}: ${s.title}`}
+              aria-current={i === active ? 'step' : undefined}
+              className="grid h-11 w-8 place-items-center"
+            >
+              <span className={`block h-2 rounded-full transition-all duration-300 ${i === active ? 'w-6 bg-teal' : 'w-2 bg-white/35'}`} />
+            </button>
+          ))}
+        </div>
+      </motion.div>
     </div>
   );
 }
@@ -194,7 +225,8 @@ export default function OurProcess() {
     <section id="process" className="bg-[#090808] text-paper">
       <div className="wrap section-pad md:!py-0">
         {reduce ? (
-          <div className="mx-auto max-w-[1180px] py-20">
+          <>
+          <div className="mx-auto hidden max-w-[1180px] py-20 md:block">
             <Heading />
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {processSteps.map((s) => (
@@ -204,10 +236,12 @@ export default function OurProcess() {
               ))}
             </div>
           </div>
+          <MobileCarousel />
+          </>
         ) : (
           <>
             <DesktopStairs />
-            <MobileStack />
+            <MobileCarousel />
           </>
         )}
       </div>

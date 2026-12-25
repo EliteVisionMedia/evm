@@ -50,7 +50,7 @@ export default function FAQ() {
             key={t}
             type="button"
             onClick={() => { setTab(t); setOpen(null); }}
-            className={`relative shrink-0 rounded-full px-5 py-2.5 text-[15px] font-medium transition-colors duration-300 ${tab === t ? 'text-paper' : 'bg-white text-slate hover:text-ink'}`}
+            className={`relative shrink-0 rounded-full px-5 py-2.5 text-[15px] font-medium transition-colors duration-300 ${tab === t ? 'text-paper' : 'bg-white text-ink/80 hover:text-ink'}`}
           >
             {tab === t && <motion.span layoutId="faq-tab" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
             <span className="relative">{t}</span>
@@ -75,7 +75,7 @@ export default function FAQ() {
                 variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }}
                 onMouseEnter={() => setOpen(i)}
                 onMouseLeave={() => setOpen(null)}
-                className={`rounded-[20px] transition-colors duration-300 ${isOpen ? 'bg-[#017F82] shadow-md' : 'bg-white'}`}
+                className={`rounded-[20px] transition-colors duration-300 ${isOpen ? 'bg-[#017F82] shadow-md delay-0' : 'bg-white delay-150'}`}
               >
                 <button
                   type="button"
@@ -83,7 +83,7 @@ export default function FAQ() {
                   onClick={() => setOpen(isOpen ? null : i)}
                   className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left md:px-7 md:py-6"
                 >
-                  <span className={`text-[16px] font-medium transition-colors duration-300 md:text-lg ${isOpen ? 'text-white' : 'text-ink'}`}>
+                  <span className={`text-[16px] font-medium transition-colors duration-300 md:text-lg ${isOpen ? 'text-white delay-0' : 'text-ink delay-150'}`}>
                     {f.q}
                   </span>
                   <motion.span
@@ -103,11 +103,11 @@ export default function FAQ() {
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.45, ease }}
+                      exit={{ height: 0, opacity: 0, transition: { height: { duration: 0.35, ease }, opacity: { duration: 0.12 } } }}
+                      transition={{ height: { duration: 0.45, ease }, opacity: { duration: 0.3, delay: 0.1 } }}
                       className="overflow-hidden"
                     >
-                      <p className="max-w-[80ch] px-5 pb-6 text-base leading-relaxed text-white/90 md:px-7">
+                      <p className="max-w-[80ch] px-5 pb-6 text-base leading-relaxed text-white md:px-7">
                         {f.a}
                       </p>
                     </motion.div>

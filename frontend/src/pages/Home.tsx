@@ -10,6 +10,7 @@ import Testimonials from '../sections/Testimonials';
 import Blog from '../sections/Blog';
 import FAQ from '../sections/FAQ';
 import ContactCTA from '../sections/ContactCTA';
+import PhoneRise from '../components/PhoneRise';
 
 export default function Home() {
   return (
@@ -20,15 +21,15 @@ export default function Home() {
       <Statement />
       <TrustedClients />
       <OurProcess />
-      <Values />
-      <Services />
-      <FeaturedWork />
-      <About />
+      <PhoneRise><Values /></PhoneRise>
+      <PhoneRise><Services /></PhoneRise>
+      <PhoneRise><FeaturedWork /></PhoneRise>
+      <PhoneRise><About /></PhoneRise>
       {/* <OurClients /> */}
-      <Testimonials />
-      <Blog />
-      <FAQ />
-      <ContactCTA />
+      <PhoneRise><Testimonials /></PhoneRise>
+      <PhoneRise><Blog /></PhoneRise>
+      <PhoneRise><FAQ /></PhoneRise>
+      <PhoneRise><ContactCTA /></PhoneRise>
     </>
   );
 }

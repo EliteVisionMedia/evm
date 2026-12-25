@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { Instagram, Linkedin, type LucideProps } from 'lucide-react';
@@ -25,14 +26,42 @@ const links = [
 export default function FloatingSocial() {
   const reduce = useReducedMotion();
   const { pathname } = useLocation();
+  const nav = useRef<HTMLElement>(null);
+  const [clash, setClash] = useState(false);
+  // Slide out of the way while a full-width bar marked [data-float-avoid] (e.g. the Work filter bar)
+  // (or any element marked with it) passes behind the buttons, so they never sit on top of it at any screen size.
+  useEffect(() => {
+    let raf = 0, last = false;
+    const tick = () => {
+      const n = nav.current;
+      let hit = false;
+      if (n) {
+        const a = n.getBoundingClientRect();
+        document.querySelectorAll('[data-float-avoid]').forEach((el) => {
+          const b = el.getBoundingClientRect();
+          if (b.bottom > a.top - 8 && b.top < a.bottom + 8 && b.right > a.left - 8 && b.left < a.right + 8) hit = true;
+        });
+      }
+      if (hit !== last) { last = hit; setClash(hit); if (n) n.toggleAttribute('inert', hit); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [pathname]);
   // The Contact page already has its own WhatsApp and contact links.
   if (pathname.startsWith('/contact')) return null;
   return (
     <nav
+      ref={nav}
       aria-label="Elite Vision Media on social media"
       className="fixed z-30 right-[max(10px,env(safe-area-inset-right,0px))] bottom-[calc(16px+env(safe-area-inset-bottom,0px))] md:right-6 md:bottom-[calc(100px+env(safe-area-inset-bottom,0px))]"
     >
-      <ul className="flex flex-col items-center gap-2.5 md:gap-3">
+      <motion.ul
+        className="flex flex-col items-center gap-2.5 md:gap-3"
+        animate={clash ? { x: 90, opacity: 0 } : { x: 0, opacity: 1 }}
+        transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+        style={{ pointerEvents: clash ? 'none' : undefined }}
+      >
         {links.map(({ key, label, href, Icon }, i) => (
           <motion.li
             key={key}
@@ -58,7 +87,7 @@ export default function FloatingSocial() {
             </span>
           </motion.li>
         ))}
-      </ul>
+      </motion.ul>
     </nav>
   );
 }

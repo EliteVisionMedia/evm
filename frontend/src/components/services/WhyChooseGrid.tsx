@@ -13,7 +13,7 @@ export default function WhyChooseGrid({ title, text, points, actions }: { title:
         <Reveal>
           <span className="kicker">Why EVM</span>
           <h2 className="h-display text-[9vw] leading-[1.05] md:text-[5vw] lg:text-[3.4vw] min-[1440px]:text-[48px]">{title}</h2>
-          {text && <p className="mt-5 max-w-[48ch] text-base leading-[1.75] text-slate md:text-lg">{text}</p>}
+          {text && <p className="mt-5 max-w-[48ch] text-base leading-[1.75] text-ink/80 md:text-lg">{text}</p>}
           {actions && (
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               {actions.map((a, i) => <PillLink key={a.label} to={a.to} tone={i ? 'outline' : 'teal'}>{a.label}</PillLink>)}
@@ -33,7 +33,7 @@ export default function WhyChooseGrid({ title, text, points, actions }: { title:
               <span className="grid h-8 w-8 place-items-center rounded-full bg-teal text-white transition-colors group-hover:bg-white group-hover:text-teal-deep">
                 <Check size={16} strokeWidth={3} />
               </span>
-              <p className="mt-6 text-[15px] font-medium leading-snug">{p}</p>
+              <p className="mt-6 text-base font-medium leading-snug">{p}</p>
             </motion.div>
           ))}
         </div>

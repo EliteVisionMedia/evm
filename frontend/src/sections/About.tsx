@@ -2,7 +2,7 @@ import { useReducedMotion } from 'motion/react';
 import Reveal from '../components/Reveal';
 
 const team: { cls: string; src: string; video?: string; alt: string; pos: string }[] = [
-  { cls: 'row-span-2', src: '/videos/reels/about-evm.webp', video: '/videos/reels/about-evm.mp4', alt: 'EVM video on web design, branding and growth', pos: 'object-center' },
+  { cls: 'row-span-2', src: '/videos/home/evm-promo.webp', video: '/videos/home/evm-promo.mp4', alt: 'EVM promo video', pos: 'object-center' },
   { cls: '', src: '/videos/reels/about-tile.webp', video: '/videos/reels/about-tile.mp4', alt: 'EVM video', pos: 'object-center' },
   { cls: '', src: '/videos/reels/video-project-15.webp', video: '/videos/reels/video-project-15.mp4', alt: 'EVM brand film', pos: 'object-center' },
 ];

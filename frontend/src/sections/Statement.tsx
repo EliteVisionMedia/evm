@@ -27,7 +27,7 @@ export default function Statement() {
         <span>Coimbatore · India</span>
         <span>Marketing · Web · Video</span>
       </div>
-      <p ref={ref} className="font-display text-[7.6vw] font-bold leading-[1.12] tracking-[-0.015em] md:text-[4.6vw] lg:text-[3.3vw] min-[1440px]:text-[48px]">
+      <p ref={ref} className="font-display text-[26px] font-bold leading-[1.12] tracking-[-0.015em] md:text-[4.6vw] lg:text-[3.3vw] min-[1440px]:text-[48px]">
         {reduce
           ? text
           : words.map((w, i) => (

@@ -31,16 +31,16 @@ function Source() {
   return <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-teal"><Quote size={15} className="fill-teal" /> Google review</span>;
 }
 
-function SectionHeader({ className = '' }: { className?: string }) {
+function SectionHeader({ className = '', compact }: { className?: string; compact?: boolean }) {
   return (
-    <div className={`mx-auto max-w-xl px-4 text-center ${className}`}>
+    <div className={`mx-auto px-4 text-center ${compact ? 'max-w-3xl' : 'max-w-xl'} ${className}`}>
       <span className="kicker !text-teal">Testimonials</span>
-      <h2 className="h-display mt-2 text-[38px] font-bold leading-[1.02] tracking-[-0.025em] text-white sm:text-5xl md:text-6xl">
+      <h2 className={`h-display mt-2 font-bold leading-[1.02] tracking-[-0.025em] text-white ${compact ? 'text-[44px] lg:text-[52px]' : 'text-[38px] sm:text-5xl md:text-6xl'}`}>
         Trusted by
-        <br />
+        {compact ? ' ' : <br />}
         Happy Clients.
       </h2>
-      <p className="mx-auto mt-3.5 max-w-[38ch] text-sm leading-relaxed text-white/70 md:text-base">
+      <p className={`mx-auto max-w-[38ch] text-base leading-relaxed text-white/80 ${compact ? 'mt-2' : 'mt-3.5'}`}>
         In their own words, from our Google reviews.
       </p>
     </div>
@@ -62,7 +62,7 @@ function TestimonialCard({ item }: { item: RichTestimonial; index: number }) {
           setFlipped((prev) => !prev);
         }
       }}
-      className="group relative h-[430px] w-full max-w-[360px] cursor-pointer select-none sm:h-[440px] sm:w-[350px] focus:outline-none"
+      className="group relative h-[430px] w-full max-w-[360px] cursor-pointer select-none sm:h-[440px] sm:w-[350px] focus:outline-none md:[@media(max-height:760px)]:h-[370px]"
       style={{ perspective: '1200px' }}
     >
       {/* 3D Inner Card: flips on hover (desktop) OR tap/click (mobile/touch) */}
@@ -160,7 +160,7 @@ function FloatingTestimonial({
   return (
     <motion.div
       style={{ y }}
-      className={`pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 will-change-transform ${
+      className={`pointer-events-auto absolute inset-x-0 top-[6%] flex will-change-transform ${
         isLeft
           ? 'justify-start pl-[6%] lg:pl-[12%]'
           : 'justify-end pr-[6%] lg:pr-[12%]'
@@ -242,7 +242,7 @@ export default function Testimonials() {
           </div>
         </div>
       ) : (
-        <div className="sticky top-0 hidden h-screen w-full items-center justify-center overflow-hidden md:flex">
+        <div className="sticky top-0 hidden h-screen w-full flex-col overflow-hidden pt-[calc(var(--nav-h,96px)+8px)] md:flex">
           {/* Atmospheric radial glow & subtle light streaks */}
           <div
             aria-hidden
@@ -254,25 +254,23 @@ export default function Testimonials() {
             className="pointer-events-none absolute -left-1/4 top-[24%] h-[42%] w-[150%] -rotate-12 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,.04)_0_2px,transparent_2px_10px)] blur-[1px]"
           />
 
-          {/* Centered Backdrop Heading */}
-          <motion.div
-            style={{ scale: headingScale, opacity: headingOpacity }}
-            className="relative z-0 mx-auto max-w-2xl px-6 text-center will-change-transform"
-          >
-            <SectionHeader />
+          {/* Heading sits in its own band; cards glide in the area below it and are clipped at its edge, so they never cover it. */}
+          <motion.div style={{ scale: headingScale, opacity: headingOpacity }} className="relative z-0 shrink-0 pb-4">
+            <SectionHeader compact />
           </motion.div>
 
-          {/* Staggered Floating Cards Layer */}
-          <div className="pointer-events-none absolute inset-0 z-10 mx-auto max-w-[1280px]">
-            {allTestimonials.map((t, i) => (
-              <FloatingTestimonial
-                key={`${t.name}-${i}`}
-                item={t}
-                index={i}
-                total={allTestimonials.length}
-                progress={smoothProgress}
-              />
-            ))}
+          <div className="relative z-10 min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_48px,black_calc(100%-24px),transparent)]">
+            <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1280px]">
+              {allTestimonials.map((t, i) => (
+                <FloatingTestimonial
+                  key={`${t.name}-${i}`}
+                  item={t}
+                  index={i}
+                  total={allTestimonials.length}
+                  progress={smoothProgress}
+                />
+              ))}
+            </div>
           </div>
         </div>
       )}
